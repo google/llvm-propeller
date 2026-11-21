@@ -111,338 +111,281 @@ INSTANTIATE_TEST_SUITE_P(
                                                               false
                                                         })pb"),
           .path_args = {{.function_index = 6, .pred_bb_index = 1, .path = {3}}},
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(
-                    CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                     NodeIntraIdIs(IntraCfgId{1, 0}),
-                                     NodeIntraIdIs(IntraCfgId{2, 0}),
-                                     NodeIntraIdIs(IntraCfgId{3, 0}),
-                                     NodeIntraIdIs(IntraCfgId{4, 0}),
-                                     NodeIntraIdIs(IntraCfgId{5, 0}),
-                                     NodeIntraIdIs(IntraCfgId{3, 1})}),
-                    CfgIntraEdgesMatcher(
-                        {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                   NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                   NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                   NodeIntraIdIs(IntraCfgId{3, 0}), 0, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                   NodeIntraIdIs(IntraCfgId{3, 0}), 656, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                   NodeIntraIdIs(IntraCfgId{4, 0}), 10, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                   NodeIntraIdIs(IntraCfgId{4, 0}), 5, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                   NodeIntraIdIs(IntraCfgId{5, 0}), 649, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                   NodeIntraIdIs(IntraCfgId{5, 0}), 185, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                   NodeIntraIdIs(IntraCfgId{3, 1}), 186, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                   NodeIntraIdIs(IntraCfgId{4, 0}), 170, _),
-                         IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                   NodeIntraIdIs(IntraCfgId{5, 0}), 13, _)}),
-                    CfgInterEdgesMatcher(
-                        {IsCfgEdge(
-                             NodeInterIdIs(InterCfgId{.function_index = 6,
-                                                      .intra_cfg_id = {4, 0}}),
-                             NodeInterIdIs(InterCfgId{.function_index = 7,
-                                                      .intra_cfg_id = {0, 0}}),
-                             101, CFGEdgeKind::kCall),
-                         IsCfgEdge(
-                             NodeInterIdIs(InterCfgId{.function_index = 6,
-                                                      .intra_cfg_id = {4, 0}}),
-                             NodeInterIdIs(InterCfgId{.function_index = 8,
-                                                      .intra_cfg_id = {0, 0}}),
-                             86, CFGEdgeKind::kCall),
-                         IsCfgEdge(
-                             NodeInterIdIs(InterCfgId{.function_index = 6,
-                                                      .intra_cfg_id = {5, 0}}),
-                             NodeInterIdIs(InterCfgId{.function_index = 9,
-                                                      .intra_cfg_id = {1, 0}}),
-                             875, CFGEdgeKind::kRet)}))},
-               {7, CfgMatcher(
-                       CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                       CfgInterEdgesMatcher({IsCfgEdge(
-                           NodeInterIdIs(InterCfgId{.function_index = 7,
-                                                    .intra_cfg_id = {1, 0}}),
-                           NodeInterIdIs(InterCfgId{.function_index = 6,
-                                                    .intra_cfg_id = {4, 0}}),
-                           101, CFGEdgeKind::kRet)}))},
-               {8, CfgMatcher(
-                       CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                       CfgInterEdgesMatcher({IsCfgEdge(
-                           NodeInterIdIs(InterCfgId{.function_index = 8,
-                                                    .intra_cfg_id = {1, 0}}),
-                           NodeInterIdIs(InterCfgId{
-                               .function_index = 10, .intra_cfg_id = {0, 0}}),
-                           85, CFGEdgeKind::kCall)}))},
-               {10, CfgMatcher(
-                        CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                        CfgInterEdgesMatcher({IsCfgEdge(
-                            NodeInterIdIs(InterCfgId{
-                                .function_index = 10, .intra_cfg_id = {0, 0}}),
+          .cfg_matcher_by_function_index = {
+              {6,
+               CfgMatcher(
+                   CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                    NodeIntraIdIs(IntraCfgId{1, 0}),
+                                    NodeIntraIdIs(IntraCfgId{2, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 0}),
+                                    NodeIntraIdIs(IntraCfgId{5, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 1})}),
+                   CfgIntraEdgesMatcher(
+                       {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 656, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 10, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 5, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 649, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 185, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 1}), 186, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 170, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 13, _)}),
+                   CfgInterEdgesMatcher(
+                       {IsCfgEdge(NodeInterIdIs(InterCfgId{
+                                      .function_index = 6,
+                                      .intra_cfg_id = {4, 0}}),
+                                  NodeInterIdIs(InterCfgId{
+                                      .function_index = 7,
+                                      .intra_cfg_id = {0, 0}}),
+                                  101, CFGEdgeKind::kCall),
+                        IsCfgEdge(
                             NodeInterIdIs(InterCfgId{.function_index = 6,
                                                      .intra_cfg_id = {4, 0}}),
-                            86, CFGEdgeKind::kRet)}))}}},
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            86, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            875, CFGEdgeKind::kRet)}))},
+              {7,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                       .intra_cfg_id = {1, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                       .intra_cfg_id = {4, 0}}),
+                              101, CFGEdgeKind::kRet)}))},
+              {8,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                       .intra_cfg_id = {1, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 10,
+                                                       .intra_cfg_id = {0, 0}}),
+                              85, CFGEdgeKind::kCall)}))},
+              {10,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 10,
+                                                       .intra_cfg_id = {0, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                       .intra_cfg_id = {4, 0}}),
+                              86, CFGEdgeKind::kRet)}))}}},
          {.test_name = "Path3To4Pred1",
           .propeller_options = ParseTextProtoOrDie(R"pb(code_layout_params {
                                                           call_chain_clustering:
                                                               false
                                                         })pb"),
-          .path_args =
-              {{.function_index = 6, .pred_bb_index = 1, .path = {3, 4}}},
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                            NodeIntraIdIs(IntraCfgId{1, 0}),
-                                            NodeIntraIdIs(IntraCfgId{2, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 0}),
-                                            NodeIntraIdIs(IntraCfgId{5, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 1}),
-                                            NodeIntraIdIs(IntraCfgId{4, 1})}),
-                           CfgIntraEdgesMatcher(
-                               {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          181, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          660, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          656, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 5,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          649, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 15,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          186, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          170, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 13,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          170, _)}),
-                           CfgInterEdgesMatcher(
-                               {IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    15, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    0, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    85, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    85, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    875, CFGEdgeKind::kRet)}))},
-               {7, CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                              CfgInterEdgesMatcher(
-                                  {IsCfgEdge(
-                                       NodeInterIdIs(
-                                           InterCfgId{.function_index = 7,
-                                                      .intra_cfg_id = {1, 0}}),
-                                       NodeInterIdIs(
-                                           InterCfgId{.function_index = 6,
-                                                      .intra_cfg_id = {4, 1}}),
-                                       85, CFGEdgeKind::kRet),
-                                   IsCfgEdge(
-                                       NodeInterIdIs(
-                                           InterCfgId{.function_index = 7,
-                                                      .intra_cfg_id = {1, 0}}),
-                                       NodeInterIdIs(
-                                           InterCfgId{.function_index = 6,
-                                                      .intra_cfg_id = {4, 0}}),
-                                       15, CFGEdgeKind::kRet)}))},
-               {8, CfgMatcher(
-                       CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                       CfgInterEdgesMatcher(
-                           {IsCfgEdge(NodeInterIdIs(
-                                          InterCfgId{.function_index = 8,
-                                                     .intra_cfg_id = {1, 0}}),
-                                      NodeInterIdIs(
-                                          InterCfgId{.function_index = 10,
+          .path_args = {
+              {.function_index = 6, .pred_bb_index = 1, .path = {3, 4}}},
+          .cfg_matcher_by_function_index = {
+              {6,
+               CfgMatcher(
+                   CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                    NodeIntraIdIs(IntraCfgId{1, 0}),
+                                    NodeIntraIdIs(IntraCfgId{2, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 0}),
+                                    NodeIntraIdIs(IntraCfgId{5, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 1}),
+                                    NodeIntraIdIs(IntraCfgId{4, 1})}),
+                   CfgIntraEdgesMatcher(
+                       {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 656, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 10, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 5, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 649, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 15, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 1}), 186, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{4, 1}), 170, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 13, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 170, _)}),
+                   CfgInterEdgesMatcher(
+                       {IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
                                                      .intra_cfg_id = {0, 0}}),
-                                      85, CFGEdgeKind::kCall)}))},
-               {10, CfgMatcher(
-                        CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                        CfgInterEdgesMatcher(
-                            {IsCfgEdge(
-                                 NodeInterIdIs(
-                                     InterCfgId{.function_index = 10,
-                                                .intra_cfg_id = {0, 0}}),
-                                 NodeInterIdIs(InterCfgId{.function_index = 6,
-                                                          .intra_cfg_id = {4,
-                                                                           1}}),
-                                 85, CFGEdgeKind::kRet),
-                             IsCfgEdge(
-                                 NodeInterIdIs(
-                                     InterCfgId{.function_index = 10,
-                                                .intra_cfg_id = {0, 0}}),
-                                 NodeInterIdIs(InterCfgId{.function_index = 6,
-                                                          .intra_cfg_id = {4,
-                                                                           0}}),
-                                 0,
-                                 CFGEdgeKind::kRet)}))}}},
+                            15, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            0, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            85, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            85, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            875, CFGEdgeKind::kRet)}))},
+              {7, CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                             CfgInterEdgesMatcher(
+                                 {IsCfgEdge(NodeInterIdIs(InterCfgId{
+                                                .function_index = 7,
+                                                .intra_cfg_id = {1, 0}}),
+                                            NodeInterIdIs(InterCfgId{
+                                                .function_index = 6,
+                                                .intra_cfg_id = {4, 1}}),
+                                            85, CFGEdgeKind::kRet),
+                                  IsCfgEdge(NodeInterIdIs(InterCfgId{
+                                                .function_index = 7,
+                                                .intra_cfg_id = {1, 0}}),
+                                            NodeInterIdIs(InterCfgId{
+                                                .function_index = 6,
+                                                .intra_cfg_id = {4, 0}}),
+                                            15, CFGEdgeKind::kRet)}))},
+              {8,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                       .intra_cfg_id = {1, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 10,
+                                                       .intra_cfg_id = {0, 0}}),
+                              85, CFGEdgeKind::kCall)}))},
+              {10, CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                              CfgInterEdgesMatcher(
+                                  {IsCfgEdge(NodeInterIdIs(InterCfgId{
+                                                 .function_index = 10,
+                                                 .intra_cfg_id = {0, 0}}),
+                                             NodeInterIdIs(InterCfgId{
+                                                 .function_index = 6,
+                                                 .intra_cfg_id = {4, 1}}),
+                                             85, CFGEdgeKind::kRet),
+                                   IsCfgEdge(NodeInterIdIs(InterCfgId{
+                                                 .function_index = 10,
+                                                 .intra_cfg_id = {0, 0}}),
+                                             NodeInterIdIs(InterCfgId{
+                                                 .function_index = 6,
+                                                 .intra_cfg_id = {4, 0}}),
+                                             0, CFGEdgeKind::kRet)}))}}},
          {.test_name = "Path3To5Pred2",
           .propeller_options = ParseTextProtoOrDie(R"pb(code_layout_params {
                                                           call_chain_clustering:
                                                               false
                                                         })pb"),
-          .path_args =
-              {{.function_index = 6, .pred_bb_index = 2, .path = {3, 5}}},
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                            NodeIntraIdIs(IntraCfgId{1, 0}),
-                                            NodeIntraIdIs(IntraCfgId{2, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 0}),
-                                            NodeIntraIdIs(IntraCfgId{5, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 1}),
-                                            NodeIntraIdIs(IntraCfgId{5, 1})}),
-                           CfgIntraEdgesMatcher(
-                               {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          181, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          660, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          186, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          170, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 13,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          185, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          656, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 1}),
-                                          649, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 5,
-                                          _)}),
-                           CfgInterEdgesMatcher(
-                               {IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    101, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    86, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    225, CFGEdgeKind::kRet),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    649, CFGEdgeKind::kRet)}))},
-               {7, CfgMatcher(
-                       CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                       CfgInterEdgesMatcher(
-                           {IsCfgEdge(NodeInterIdIs(
-                                          InterCfgId{.function_index = 7,
-                                                     .intra_cfg_id = {1, 0}}),
-                                      NodeInterIdIs(
-                                          InterCfgId{.function_index = 6,
+          .path_args = {
+              {.function_index = 6, .pred_bb_index = 2, .path = {3, 5}}},
+          .cfg_matcher_by_function_index = {
+              {6,
+               CfgMatcher(
+                   CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                    NodeIntraIdIs(IntraCfgId{1, 0}),
+                                    NodeIntraIdIs(IntraCfgId{2, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 0}),
+                                    NodeIntraIdIs(IntraCfgId{5, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 1}),
+                                    NodeIntraIdIs(IntraCfgId{5, 1})}),
+                   CfgIntraEdgesMatcher(
+                       {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 186, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 10, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 170, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 13, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 185, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 1}), 656, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 1}), 649, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 5, _)}),
+                   CfgInterEdgesMatcher(
+                       {IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
                                                      .intra_cfg_id = {4, 0}}),
-                                      101, CFGEdgeKind::kRet)}))},
-               {8, CfgMatcher(
-                       CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                       CfgInterEdgesMatcher(
-                           {IsCfgEdge(NodeInterIdIs(
-                                          InterCfgId{.function_index = 8,
-                                                     .intra_cfg_id = {1, 0}}),
-                                      NodeInterIdIs(
-                                          InterCfgId{.function_index = 10,
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
                                                      .intra_cfg_id = {0, 0}}),
-                                      85, CFGEdgeKind::kCall)}))},
-               {10, CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
-                               CfgInterEdgesMatcher(
-                                   {IsCfgEdge(NodeInterIdIs(InterCfgId{
-                                                  .function_index = 10,
-                                                  .intra_cfg_id = {0, 0}}),
-                                              NodeInterIdIs(InterCfgId{
-                                                  .function_index = 6,
-                                                  .intra_cfg_id = {4, 0}}),
-                                              86, CFGEdgeKind::kRet)}))}}},
+                            101, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            86, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            225, CFGEdgeKind::kRet),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            649, CFGEdgeKind::kRet)}))},
+              {7,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                       .intra_cfg_id = {1, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                       .intra_cfg_id = {4, 0}}),
+                              101, CFGEdgeKind::kRet)}))},
+              {8,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                       .intra_cfg_id = {1, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 10,
+                                                       .intra_cfg_id = {0, 0}}),
+                              85, CFGEdgeKind::kCall)}))},
+              {10,
+               CfgMatcher(CfgNodesMatcher(), CfgIntraEdgesMatcher(),
+                          CfgInterEdgesMatcher({IsCfgEdge(
+                              NodeInterIdIs(InterCfgId{.function_index = 10,
+                                                       .intra_cfg_id = {0, 0}}),
+                              NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                       .intra_cfg_id = {4, 0}}),
+                              86, CFGEdgeKind::kRet)}))}}},
          {.test_name =
               "TwoPaths3Pred1And4Pred2WithNegativeCloningScoreThreshold",
           .propeller_options = ParseTextProtoOrDie(
@@ -450,345 +393,258 @@ INSTANTIATE_TEST_SUITE_P(
                    path_profile_options { min_final_cloning_score: -50 })pb"),
           .path_args = {{.function_index = 6, .pred_bb_index = 1, .path = {3}},
                         {.function_index = 6, .pred_bb_index = 2, .path = {4}}},
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                            NodeIntraIdIs(IntraCfgId{1, 0}),
-                                            NodeIntraIdIs(IntraCfgId{2, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 0}),
-                                            NodeIntraIdIs(IntraCfgId{5, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 1}),
-                                            NodeIntraIdIs(IntraCfgId{3, 1})}),
-                           CfgIntraEdgesMatcher(
-                               {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          181, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          660, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          656, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 5,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          649, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          175, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          186, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          170, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 13,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 1}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 10,
-                                          _)}),
-                           CfgInterEdgesMatcher(
-                               {IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    91, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    86, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    875, CFGEdgeKind::kRet),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    10, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    0, CFGEdgeKind::kCall)}))}}},
+          .cfg_matcher_by_function_index = {
+              {6,
+               CfgMatcher(
+                   CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                    NodeIntraIdIs(IntraCfgId{1, 0}),
+                                    NodeIntraIdIs(IntraCfgId{2, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 0}),
+                                    NodeIntraIdIs(IntraCfgId{5, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 1}),
+                                    NodeIntraIdIs(IntraCfgId{3, 1})}),
+                   CfgIntraEdgesMatcher(
+                       {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 656, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 5, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 649, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 175, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 1}), 186, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 170, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 13, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 1}), 10, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 10, _)}),
+                   CfgInterEdgesMatcher(
+                       {IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            91, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            86, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            875, CFGEdgeKind::kRet),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            10, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            0, CFGEdgeKind::kCall)}))}}},
          {.test_name =
               "TwoPaths4Pred2And4Pred3WithNegativeCloningScoreThreshold",
           .propeller_options = ParseTextProtoOrDie(
               R"pb(code_layout_params { call_chain_clustering: false }
                    path_profile_options { min_final_cloning_score: -50 })pb"),
-          .path_args =
-              {
-                  {.function_index = 6, .pred_bb_index = 3, .path = {4}},
-                  {.function_index = 6, .pred_bb_index = 2, .path = {4}},
-              },
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                            NodeIntraIdIs(IntraCfgId{1, 0}),
-                                            NodeIntraIdIs(IntraCfgId{2, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 0}),
-                                            NodeIntraIdIs(IntraCfgId{5, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 1}),
-                                            NodeIntraIdIs(IntraCfgId{4, 2})}),
-                           CfgIntraEdgesMatcher(
-                               {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          181, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          660, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          186, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          656, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 1,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          663, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          175, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          175, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 2}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 2}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 10,
-                                          _)}),
-                           CfgInterEdgesMatcher(
-                               {IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    1, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    1, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    875, CFGEdgeKind::kRet),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    90, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    85, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 2}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    10, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 2}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    0, CFGEdgeKind::kCall)}))}}},
+          .path_args = {
+              {.function_index = 6, .pred_bb_index = 3, .path = {4}},
+              {.function_index = 6, .pred_bb_index = 2, .path = {4}},
+          },
+          .cfg_matcher_by_function_index = {
+              {6,
+               CfgMatcher(
+                   CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                    NodeIntraIdIs(IntraCfgId{1, 0}),
+                                    NodeIntraIdIs(IntraCfgId{2, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 0}),
+                                    NodeIntraIdIs(IntraCfgId{5, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 1}),
+                                    NodeIntraIdIs(IntraCfgId{4, 2})}),
+                   CfgIntraEdgesMatcher(
+                       {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 186, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 656, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 663, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 0, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 1}), 176, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 175, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 2}), 10, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 2}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 10, _)}),
+                   CfgInterEdgesMatcher(
+                       {IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            1, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            1, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            875, CFGEdgeKind::kRet),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            90, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            85, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 2}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            10, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 2}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            0, CFGEdgeKind::kCall)}))}}},
          {.test_name = "TwoPaths3To4Pred1And3To5Pred2",
           .propeller_options = ParseTextProtoOrDie(R"pb(code_layout_params {
                                                           call_chain_clustering:
                                                               false
                                                         })pb"),
-          .path_args =
-              {{.function_index = 6, .pred_bb_index = 1, .path = {3, 4}},
-               {.function_index = 6, .pred_bb_index = 2, .path = {3, 5}}},
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                            NodeIntraIdIs(IntraCfgId{1, 0}),
-                                            NodeIntraIdIs(IntraCfgId{2, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 0}),
-                                            NodeIntraIdIs(IntraCfgId{5, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 1}),
-                                            NodeIntraIdIs(IntraCfgId{5, 1})}),
-                           CfgIntraEdgesMatcher(
-                               {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          181, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          660, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          186, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}), 0,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          170, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 13,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          185, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          656, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 1}),
-                                          649, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 5,
-                                          _)}),
-                           CfgInterEdgesMatcher(
-                               {IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 7,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    101, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {4, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 8,
-                                                   .intra_cfg_id = {0, 0}}),
-                                    86, CFGEdgeKind::kCall),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 0}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    225, CFGEdgeKind::kRet),
-                                IsCfgEdge(
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 6,
-                                                   .intra_cfg_id = {5, 1}}),
-                                    NodeInterIdIs(
-                                        InterCfgId{.function_index = 9,
-                                                   .intra_cfg_id = {1, 0}}),
-                                    649, CFGEdgeKind::kRet)}))}}},
+          .path_args = {
+              {.function_index = 6, .pred_bb_index = 1, .path = {3, 4}},
+              {.function_index = 6, .pred_bb_index = 2, .path = {3, 5}}},
+          .cfg_matcher_by_function_index = {
+              {6,
+               CfgMatcher(
+                   CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                    NodeIntraIdIs(IntraCfgId{1, 0}),
+                                    NodeIntraIdIs(IntraCfgId{2, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 0}),
+                                    NodeIntraIdIs(IntraCfgId{4, 0}),
+                                    NodeIntraIdIs(IntraCfgId{5, 0}),
+                                    NodeIntraIdIs(IntraCfgId{3, 1}),
+                                    NodeIntraIdIs(IntraCfgId{5, 1})}),
+                   CfgIntraEdgesMatcher(
+                       {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                  NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 0}), 186, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 10, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 170, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 13, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                  NodeIntraIdIs(IntraCfgId{5, 0}), 185, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                  NodeIntraIdIs(IntraCfgId{3, 1}), 656, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{5, 1}), 649, _),
+                        IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
+                                  NodeIntraIdIs(IntraCfgId{4, 0}), 5, _)}),
+                   CfgInterEdgesMatcher(
+                       {IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 7,
+                                                     .intra_cfg_id = {0, 0}}),
+                            101, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {4, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 8,
+                                                     .intra_cfg_id = {0, 0}}),
+                            86, CFGEdgeKind::kCall),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 0}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            225, CFGEdgeKind::kRet),
+                        IsCfgEdge(
+                            NodeInterIdIs(InterCfgId{.function_index = 6,
+                                                     .intra_cfg_id = {5, 1}}),
+                            NodeInterIdIs(InterCfgId{.function_index = 9,
+                                                     .intra_cfg_id = {1, 0}}),
+                            649, CFGEdgeKind::kRet)}))}}},
          {.test_name = "TwoConflictingPaths3To4Pred1And4To5Pred2",
           .propeller_options = ParseTextProtoOrDie(R"pb(code_layout_params {
                                                           call_chain_clustering:
                                                               false
                                                         })pb"),
-          .path_args =
-              {{.function_index = 6, .pred_bb_index = 1, .path = {3, 4}},
-               {.function_index = 6, .pred_bb_index = 3, .path = {4, 5}}},
-          .cfg_matcher_by_function_index =
-              {{6,
-                CfgMatcher(CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
-                                            NodeIntraIdIs(IntraCfgId{1, 0}),
-                                            NodeIntraIdIs(IntraCfgId{2, 0}),
-                                            NodeIntraIdIs(IntraCfgId{3, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 0}),
-                                            NodeIntraIdIs(IntraCfgId{5, 0}),
-                                            NodeIntraIdIs(IntraCfgId{4, 1}),
-                                            NodeIntraIdIs(IntraCfgId{5, 1})}),
-                           CfgIntraEdgesMatcher(
-                               {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          181, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
-                                          NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          660, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          186, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          656, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 0}), 1,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}),
-                                          663, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
-                                          NodeIntraIdIs(IntraCfgId{5, 0}), 10,
-                                          _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
-                                          NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          175, _),
-                                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
-                                          NodeIntraIdIs(IntraCfgId{5, 1}),
-                                          175, _)}))}}}}),
+          .path_args = {
+              {.function_index = 6, .pred_bb_index = 1, .path = {3, 4}},
+              {.function_index = 6, .pred_bb_index = 3, .path = {4, 5}}},
+          .cfg_matcher_by_function_index = {
+              {6, CfgMatcher(
+                      CfgNodesMatcher({NodeIntraIdIs(IntraCfgId{0, 0}),
+                                       NodeIntraIdIs(IntraCfgId{1, 0}),
+                                       NodeIntraIdIs(IntraCfgId{2, 0}),
+                                       NodeIntraIdIs(IntraCfgId{3, 0}),
+                                       NodeIntraIdIs(IntraCfgId{4, 0}),
+                                       NodeIntraIdIs(IntraCfgId{5, 0}),
+                                       NodeIntraIdIs(IntraCfgId{4, 1}),
+                                       NodeIntraIdIs(IntraCfgId{5, 1})}),
+                      CfgIntraEdgesMatcher(
+                          {IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                     NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
+                                     NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                     NodeIntraIdIs(IntraCfgId{3, 0}), 186, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                     NodeIntraIdIs(IntraCfgId{3, 0}), 656, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
+                                     NodeIntraIdIs(IntraCfgId{4, 0}), 10, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                     NodeIntraIdIs(IntraCfgId{5, 0}), 663, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
+                                     NodeIntraIdIs(IntraCfgId{5, 0}), 10, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
+                                     NodeIntraIdIs(IntraCfgId{4, 1}), 176, _),
+                           IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
+                                     NodeIntraIdIs(IntraCfgId{5, 1}), 175,
+                                     _)}))}}}}),
     [](const ::testing::TestParamInfo<ApplyCloningsTest::ParamType>& info) {
       return info.param.test_name;
     });

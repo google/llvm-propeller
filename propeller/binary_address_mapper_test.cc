@@ -1312,58 +1312,56 @@ TEST(BinaryAddressMapper, ExtractsIntraFunctionPaths) {
           FlatBbHandleBranchPath(
               {.pid = 2080799,
                .sample_time = absl::FromUnixSeconds(123456),
-               .branches =
-                   {{.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
-                     .to_bb = {{.function_index = 2, .flat_bb_index = 4}},
-                     .call_rets = {{.callee = 0,
-                                    .return_bb = {{.function_index = 0,
-                                                   .flat_bb_index = 0}}}}},
-                    {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
-                     .to_bb = {{.function_index = 2, .flat_bb_index = 4}}},
-                    {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
-                     .to_bb = {{.function_index = 2, .flat_bb_index = 4}},
-                     .call_rets = {{.callee = 0,
-                                    .return_bb = {{.function_index = 0,
-                                                   .flat_bb_index = 0}}}}},
-                    {.from_bb = {{.function_index = 2, .flat_bb_index = 5}}}},
+               .branches = {
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
+                    .to_bb = {{.function_index = 2, .flat_bb_index = 4}},
+                    .call_rets = {{.callee = 0,
+                                   .return_bb = {{.function_index = 0,
+                                                  .flat_bb_index = 0}}}}},
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
+                    .to_bb = {{.function_index = 2, .flat_bb_index = 4}}},
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
+                    .to_bb = {{.function_index = 2, .flat_bb_index = 4}},
+                    .call_rets = {{.callee = 0,
+                                   .return_bb = {{.function_index = 0,
+                                                  .flat_bb_index = 0}}}}},
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 5}}}},
                .returns_to = {{.function_index = 3, .flat_bb_index = 1}}}),
           FlatBbHandleBranchPath(
               {.pid = 2080799,
                .sample_time = absl::FromUnixSeconds(123456),
-               .branches =
-                   {{.to_bb = {{.function_index = 0, .flat_bb_index = 0}}},
-                    {.from_bb = {{.function_index = 0, .flat_bb_index = 0}}}},
+               .branches = {
+                   {.to_bb = {{.function_index = 0, .flat_bb_index = 0}}},
+                   {.from_bb = {{.function_index = 0, .flat_bb_index = 0}}}},
                .returns_to = {{.function_index = 2, .flat_bb_index = 4}}}),
           FlatBbHandleBranchPath(
               {.pid = 2080799,
                .sample_time = absl::FromUnixSeconds(123456),
-               .branches =
-                   {{.to_bb = {{.function_index = 0, .flat_bb_index = 0}}},
-                    {.from_bb = {{.function_index = 0, .flat_bb_index = 0}}}},
+               .branches = {
+                   {.to_bb = {{.function_index = 0, .flat_bb_index = 0}}},
+                   {.from_bb = {{.function_index = 0, .flat_bb_index = 0}}}},
                .returns_to = {{.function_index = 2, .flat_bb_index = 4}}}),
           FlatBbHandleBranchPath(
               {.pid = 2080799,
                .sample_time = absl::FromUnixSeconds(123456),
-               .branches =
-                   {{.to_bb = {{.function_index = 3, .flat_bb_index = 1}},
-                     .call_rets = {{.callee = std::nullopt,
-                                    .return_bb = {{.function_index = 2,
-                                                   .flat_bb_index = 5}}}}},
-                    {.from_bb = {{.function_index = 3, .flat_bb_index = 1}},
-                     .to_bb = {{.function_index = 3, .flat_bb_index = 1}}},
-                    {.from_bb = {{.function_index = 3, .flat_bb_index = 1}},
-                     .call_rets = {{.callee = 2,
-                                    .return_bb = std::nullopt}}}}}),
+               .branches = {
+                   {.to_bb = {{.function_index = 3, .flat_bb_index = 1}},
+                    .call_rets = {{.callee = std::nullopt,
+                                   .return_bb = {{.function_index = 2,
+                                                  .flat_bb_index = 5}}}}},
+                   {.from_bb = {{.function_index = 3, .flat_bb_index = 1}},
+                    .to_bb = {{.function_index = 3, .flat_bb_index = 1}}},
+                   {.from_bb = {{.function_index = 3, .flat_bb_index = 1}},
+                    .call_rets = {{.callee = 2, .return_bb = std::nullopt}}}}}),
           FlatBbHandleBranchPath(
               {.pid = 2080799,
                .sample_time = absl::FromUnixSeconds(123456),
-               .branches =
-                   {{.to_bb = {{.function_index = 2, .flat_bb_index = 0}}},
-                    {.from_bb = {{.function_index = 2, .flat_bb_index = 0}},
-                     .to_bb = {{.function_index = 2, .flat_bb_index = 3}}},
-                    {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
-                     .call_rets = {{.callee = 0,
-                                    .return_bb = std::nullopt}}}}}),
+               .branches = {
+                   {.to_bb = {{.function_index = 2, .flat_bb_index = 0}}},
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 0}},
+                    .to_bb = {{.function_index = 2, .flat_bb_index = 3}}},
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 4}},
+                    .call_rets = {{.callee = 0, .return_bb = std::nullopt}}}}}),
           FlatBbHandleBranchPath(
               {.pid = 2080799,
                .sample_time = absl::FromUnixSeconds(123456),
@@ -1409,8 +1407,8 @@ TEST(BinaryAddressMapper, ExtractsPathsWithReturnsToBasicBlockAddress) {
       ElementsAre(
           FlatBbHandleBranchPath(
               {.pid = 123456,
-               .branches = {{.from_bb = {{.function_index = 2,
-                                          .flat_bb_index = 5}}}},
+               .branches = {
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 5}}}},
                .returns_to = {{.function_index = 3, .flat_bb_index = 1}}}),
           FlatBbHandleBranchPath(
               {.pid = 123456,
@@ -1439,8 +1437,8 @@ TEST(BinaryAddressMapper, ExtractPathsSeparatesPathsWithCorruptBranches) {
       ElementsAre(
           FlatBbHandleBranchPath(
               {.pid = 123456,
-               .branches = {{.from_bb = {{.function_index = 2,
-                                          .flat_bb_index = 4}}}}}),
+               .branches = {
+                   {.from_bb = {{.function_index = 2, .flat_bb_index = 4}}}}}),
           FlatBbHandleBranchPath(
               {.pid = 123456,
                .branches = {
@@ -1470,30 +1468,29 @@ TEST(BinaryAddressMapper, ExtractPathsCoalescesCallees) {
       ElementsAre(
           FlatBbHandleBranchPath(
               {.pid = 7654321,
-               .branches =
-                   {{.from_bb =
-                         {
-                             {.function_index = 2, .flat_bb_index = 0},
-                         },
-                     .to_bb = {{.function_index = 2, .flat_bb_index = 0}},
-                     .call_rets = {{},
-                                   {.callee = 0,
-                                    .return_bb = {{.function_index = 0,
-                                                   .flat_bb_index = 0}}},
-                                   {.callee = 1,
-                                    .return_bb = {{.function_index = 1,
-                                                   .flat_bb_index = 0}}}}}}}),
+               .branches = {
+                   {.from_bb = {
+                        {.function_index = 2, .flat_bb_index = 0},
+                    },
+                    .to_bb = {{.function_index = 2, .flat_bb_index = 0}},
+                    .call_rets = {{},
+                                  {.callee = 0,
+                                   .return_bb = {{.function_index = 0,
+                                                  .flat_bb_index = 0}}},
+                                  {.callee = 1,
+                                   .return_bb = {{.function_index = 1,
+                                                  .flat_bb_index = 0}}}}}}}),
           FlatBbHandleBranchPath(
               {.pid = 7654321,
-               .branches =
-                   {{.to_bb = {{.function_index = 0, .flat_bb_index = 0}}},
-                    {.from_bb = {{.function_index = 0, .flat_bb_index = 0}}}},
+               .branches = {
+                   {.to_bb = {{.function_index = 0, .flat_bb_index = 0}}},
+                   {.from_bb = {{.function_index = 0, .flat_bb_index = 0}}}},
                .returns_to = {{.function_index = 2, .flat_bb_index = 0}}}),
           FlatBbHandleBranchPath(
               {.pid = 7654321,
-               .branches =
-                   {{.to_bb = {{.function_index = 1, .flat_bb_index = 0}}},
-                    {.from_bb = {{.function_index = 1, .flat_bb_index = 0}}}},
+               .branches = {
+                   {.to_bb = {{.function_index = 1, .flat_bb_index = 0}}},
+                   {.from_bb = {{.function_index = 1, .flat_bb_index = 0}}}},
                .returns_to = {{.function_index = 2, .flat_bb_index = 0}}})));
 }
 }  // namespace
