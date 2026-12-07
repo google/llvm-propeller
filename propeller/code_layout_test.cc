@@ -23,13 +23,13 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/status/status_matchers.h"
 #include "absl/status/statusor.h"
 #include "absl/types/span.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/Twine.h"
 #include "propeller/cfg.h"
@@ -113,11 +113,10 @@ std::vector<InterCfgId> GetOrderedNodeIds(const NodeChainAssembly& assembly) {
 }
 
 // Captures the nodes of a cfg keyed by their id.
-absl::flat_hash_map<InterCfgId, CFGNode*> GetCfgNodes(
-    const ControlFlowGraph& cfg) {
-  absl::flat_hash_map<InterCfgId, CFGNode*> nodes_by_id_;
+llvm::DenseMap<InterCfgId, CFGNode*> GetCfgNodes(const ControlFlowGraph& cfg) {
+  llvm::DenseMap<InterCfgId, CFGNode*> nodes_by_id_;
   for (const std::unique_ptr<CFGNode>& node_ptr : cfg.nodes())
-    nodes_by_id_.emplace(node_ptr->inter_cfg_id(), node_ptr.get());
+    nodes_by_id_.try_emplace(node_ptr->inter_cfg_id(), node_ptr.get());
   return nodes_by_id_;
 }
 
@@ -136,14 +135,14 @@ NodeChain CreateNodeChain(absl::Span<CFGNode* const> nodes) {
 // CFG nodes in that assembly. The return value is a map keyed by ordinals of
 // the CFG nodes mapped to their slice index in the assembly (or std::nullopt)
 // if they don't occur in the assembly.
-absl::flat_hash_map<InterCfgId, std::optional<int>> GetSliceIndices(
+llvm::DenseMap<InterCfgId, std::optional<int>> GetSliceIndices(
     const NodeToBundleMapper& node_to_bundle_mapper,
     const NodeChainAssembly& assembly, const ControlFlowGraph& cfg) {
-  absl::flat_hash_map<InterCfgId, std::optional<int>> slice_index_map;
+  llvm::DenseMap<InterCfgId, std::optional<int>> slice_index_map;
   for (const std::unique_ptr<CFGNode>& node : cfg.nodes()) {
     const NodeToBundleMapper::BundleMappingEntry& bundle_mapping =
         node_to_bundle_mapper.GetBundleMappingEntry(node.get());
-    slice_index_map.emplace(
+    slice_index_map.try_emplace(
         node->inter_cfg_id(),
         assembly.FindSliceIndex(node.get(), bundle_mapping));
   }
@@ -204,7 +203,7 @@ TEST(NodeChainSliceTest, TestCreateNodeChainSlice) {
   const ControlFlowGraph& foo_cfg =
       *proto_program_cfg->program_cfg().GetCfgByIndex(0);
   EXPECT_EQ(foo_cfg.GetPrimaryName(), "foo");
-  absl::flat_hash_map<InterCfgId, CFGNode*> foo_nodes = GetCfgNodes(foo_cfg);
+  llvm::DenseMap<InterCfgId, CFGNode*> foo_nodes = GetCfgNodes(foo_cfg);
   NodeChain chain =
       CreateNodeChain({foo_nodes.at({0, {0, 0}}), foo_nodes.at({0, {1, 0}}),
                        foo_nodes.at({0, {2, 0}})});
@@ -351,7 +350,7 @@ TYPED_TEST(NodeChainBuilderTest, MergeChainsUpdatesChainEdges) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
 
   EXPECT_THAT(
@@ -464,7 +463,7 @@ TYPED_TEST(NodeChainBuilderTest, MergeChainsWithAssemblyUpdatesChainEdges) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
 
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
@@ -894,7 +893,7 @@ TEST(NodeChainAssemblyTest, ApplySUChainMergeOrder) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),
@@ -941,7 +940,7 @@ TEST(NodeChainAssemblyTest, ApplyS1US2ChainMergeOrder) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),
@@ -999,7 +998,7 @@ TEST(NodeChainAssemblyTest, ApplyUS2S1ChainMergeOrder) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),
@@ -1056,7 +1055,7 @@ TEST(NodeChainAssemblyTest, ApplyS2S1UChainMergeOrder) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),
@@ -1114,7 +1113,7 @@ TEST(NodeChainAssemblyTest, ApplyS2US1ChainMergeOrder) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),
@@ -1188,7 +1187,7 @@ TEST_P(NodeChainAssemblyBuildTest, TestBuildNodeChainAssembly) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),
@@ -1305,7 +1304,7 @@ TEST_P(NodeChainAssemblyBuildDeathTest, TestNodeChainAssemblyBuildDeath) {
       PropellerCodeLayoutParameters(), stats);
   chain_builder.InitNodeChains();
   chain_builder.InitChainEdges();
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains =
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains =
       chain_builder.chains();
   ASSERT_THAT(chains, UnorderedElementsAre(Key(InterCfgId{10, {0, 0}}),
                                            Key(InterCfgId{10, {1, 0}}),

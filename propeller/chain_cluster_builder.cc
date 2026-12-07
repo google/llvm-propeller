@@ -21,9 +21,9 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/cfg_node.h"
 #include "propeller/node_chain.h"
@@ -41,12 +41,12 @@ constexpr int64_t kExecutionDensityDegradationThreshold = 8;
 // execution density.
 constexpr double kChainExecutionDensityThreshold = 0.005;
 
-absl::flat_hash_map<const CFGNode*, const NodeChain*> BuildNodeToChainMap(
+llvm::DenseMap<const CFGNode*, const NodeChain*> BuildNodeToChainMap(
     absl::Span<const std::unique_ptr<const NodeChain>> chains) {
-  absl::flat_hash_map<const CFGNode*, const NodeChain*> result;
+  llvm::DenseMap<const CFGNode*, const NodeChain*> result(chains.size());
   for (auto& chain : chains) {
     chain->VisitEachNodeRef(
-        [&](const CFGNode& node) { result.emplace(&node, chain.get()); });
+        [&](const CFGNode& node) { result.try_emplace(&node, chain.get()); });
   }
   return result;
 }
@@ -56,14 +56,20 @@ ChainClusterBuilder::ChainClusterBuilder(
     const PropellerCodeLayoutParameters& code_layout_params,
     std::vector<std::unique_ptr<const NodeChain>> chains)
     : code_layout_params_(code_layout_params),
-      node_to_chain_map_(BuildNodeToChainMap(chains)) {
+      node_to_chain_map_(BuildNodeToChainMap(chains)),
+      // Pre-size `clusters_` to avoid O(N^2) linear-probing clustering since
+      // `chains` is produced by iterating `NodeChainBuilder::chains_` (a
+      // DenseMap keyed by `InterCfgId`).
+      clusters_(chains.size()),
+      chain_to_cluster_map_(chains.size()) {
   for (auto& chain : chains) {
     const NodeChain* chain_ptr = chain.get();
     // Transfer the ownership of chains to clusters.
     auto cluster = std::make_unique<ChainCluster>(std::move(chain));
-    chain_to_cluster_map_.emplace(chain_ptr, cluster.get());
+    chain_to_cluster_map_.try_emplace(chain_ptr, cluster.get());
     auto cluster_id = cluster->id();
-    bool inserted = clusters_.emplace(cluster_id, std::move(cluster)).second;
+    bool inserted =
+        clusters_.try_emplace(cluster_id, std::move(cluster)).second;
     CHECK(inserted) << "Duplicate cluster id: " << cluster_id << ".";
   }
   chains.clear();
@@ -79,7 +85,7 @@ void ChainClusterBuilder::MergeWithBestPredecessorCluster(
 
   // Create a map to compute the total incoming edge weight to `cluster`
   // from each other cluster.
-  absl::flat_hash_map<ChainCluster*, int64_t> weight_from;
+  llvm::DenseMap<ChainCluster*, int64_t> weight_from;
 
   // Update the `weight_from` edges by visiting all incoming edges to the given
   // `node`.
@@ -168,8 +174,10 @@ ChainClusterBuilder::BuildClusters() && {
   }
 
   // Total incoming edge weight to each chain excluding return edges and
-  // intra-chain edges.
-  absl::flat_hash_map<const NodeChain*, int64_t> weight_to;
+  // intra-chain edges. Pre-size to `chain_to_cluster_map_.size()` to avoid
+  // O(N^2) linear-probing clustering when iterating a same-key DenseMap.
+  llvm::DenseMap<const NodeChain*, int64_t> weight_to(
+      chain_to_cluster_map_.size());
   for (const auto& [chain, unused] : chain_to_cluster_map_) {
     int64_t weight = 0;
     auto chain_id = chain->id();
@@ -182,7 +190,7 @@ ChainClusterBuilder::BuildClusters() && {
         weight += edge.weight();
       });
     });
-    if (weight != 0) weight_to.insert({chain, weight});
+    if (weight != 0) weight_to.try_emplace(chain, weight);
   }
 
   std::vector<const NodeChain*> chains_sorted_by_incoming_weight;

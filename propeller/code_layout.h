@@ -21,9 +21,9 @@
 #include <utility>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/functional/function_ref.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_node.h"
@@ -56,7 +56,7 @@ class CodeLayout {
   // chains initially to make chain merging faster.
   CodeLayout(const PropellerCodeLayoutParameters& code_layout_params,
              const std::vector<const ControlFlowGraph*>& cfgs,
-             absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>
+             llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>
                  initial_chains = {})
       : code_layout_scorer_(code_layout_params),
         cfgs_(cfgs),
@@ -75,23 +75,23 @@ class CodeLayout {
   // Initial node chains, specified as a map from every function index to the
   // vector of initial node chains for the corresponding CFG. Each node chain is
   // specified by a vector of bb_indexes of its nodes.
-  const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>
+  const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>
       initial_chains_;
   PropellerStats::CodeLayoutStats stats_;
 
   // Returns the intra-procedural ext-tsp scores for the given CFGs given a
   // function for getting the address of each CFG node.
   // This is called by ComputeOrigLayoutScores and ComputeOptLayoutScores below.
-  absl::flat_hash_map<int, CFGScore> ComputeCfgScores(
+  llvm::DenseMap<int, CFGScore> ComputeCfgScores(
       absl::FunctionRef<uint64_t(const CFGNode*)>);
 
   // Returns the intra-procedural ext-tsp scores for the given CFGs under the
   // original layout.
-  absl::flat_hash_map<int, CFGScore> ComputeOrigLayoutScores();
+  llvm::DenseMap<int, CFGScore> ComputeOrigLayoutScores();
 
   // Returns the intra-procedural ext-tsp scores for the given CFGs under the
   // new layout, which is described by the 'clusters' parameter.
-  absl::flat_hash_map<int, CFGScore> ComputeOptLayoutScores(
+  llvm::DenseMap<int, CFGScore> ComputeOptLayoutScores(
       absl::Span<const std::unique_ptr<const ChainCluster>> clusters);
 };
 

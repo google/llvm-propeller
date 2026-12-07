@@ -14,6 +14,8 @@
 
 #include "propeller/node_chain_builder.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <map>
 #include <memory>
 #include <optional>
@@ -23,10 +25,10 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/cfg_id.h"
@@ -53,16 +55,17 @@ namespace {
 // Returns the initial chains for the given `cfgs`. More specifically, returns
 // the subset of elements in `initial_chains` whose key is equal to
 // `function_index` of some CFG in `cfgs`.
-absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>
+llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>
 GetInitialChainsForCfgs(
     const std::vector<const ControlFlowGraph*>& cfgs,
-    const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>&
+    const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>&
         initial_chains) {
-  absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>> result;
+  llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>> result(
+      std::min<size_t>(cfgs.size(), initial_chains.size()));
   for (const ControlFlowGraph* cfg : cfgs) {
     auto it = initial_chains.find(cfg->function_index());
     if (it == initial_chains.end()) continue;
-    result.emplace(cfg->function_index(), it->second);
+    result.try_emplace(cfg->function_index(), it->second);
   }
   return result;
 }
@@ -72,7 +75,7 @@ template <class AssemblyQueueImpl>
 NodeChainBuilder NodeChainBuilder::CreateNodeChainBuilder(
     const PropellerCodeLayoutScorer& scorer,
     const std::vector<const ControlFlowGraph*>& cfgs,
-    const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>&
+    const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>&
         initial_chains,
     PropellerStats::CodeLayoutStats& stats) {
   return NodeChainBuilder(scorer, cfgs,
@@ -86,7 +89,7 @@ template NodeChainBuilder
 NodeChainBuilder::CreateNodeChainBuilder<NodeChainAssemblyIterativeQueue>(
     const PropellerCodeLayoutScorer& scorer,
     const std::vector<const ControlFlowGraph*>& cfgs,
-    const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>&
+    const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>&
         initial_chains,
     PropellerStats::CodeLayoutStats& stats);
 
@@ -94,7 +97,7 @@ template NodeChainBuilder
 NodeChainBuilder::CreateNodeChainBuilder<NodeChainAssemblyBalancedTreeQueue>(
     const PropellerCodeLayoutScorer& scorer,
     const std::vector<const ControlFlowGraph*>& cfgs,
-    const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>&
+    const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>&
         initial_chains,
     PropellerStats::CodeLayoutStats& stats);
 
@@ -115,7 +118,7 @@ std::map<const CFGNode*, const CFGNode*, CFGNodePtrComparator> GetForcedEdges(
   std::map<const CFGNode*, const CFGNode*, CFGNodePtrComparator> forced_edges;
   // This stores the number of hot (non-zero weight) incoming edges to every
   // node (hot in-degree).
-  absl::flat_hash_map<const CFGNode*, int> hot_in_degree;
+  llvm::DenseMap<const CFGNode*, int> hot_in_degree;
   for (const std::unique_ptr<CFGEdge>& edge : cfg.intra_edges()) {
     if (edge->weight() == 0 || edge->IsCall() || edge->IsReturn()) continue;
     auto [it, inserted] = forced_edges.emplace(edge->src(), edge->sink());
@@ -139,7 +142,7 @@ std::map<const CFGNode*, const CFGNode*, CFGNodePtrComparator> GetForcedEdges(
 void BreakCycles(
     std::map<const CFGNode*, const CFGNode*, CFGNodePtrComparator>& path_next) {
   // This maps each node to the path (id) they belong to. Path ids are 1-based.
-  absl::flat_hash_map<const CFGNode*, int> node_to_path_id;
+  llvm::DenseMap<const CFGNode*, int> node_to_path_id(path_next.size());
   // These are the source nodes for all edges that must be cut to break cycles.
   std::vector<const CFGNode*> cycle_cut_nodes;
   int current_path_id = 0;
@@ -152,7 +155,7 @@ void BreakCycles(
     ++current_path_id;
     while (path_visit_it != path_next.end()) {
       auto [node_to_path_id_it, inserted] =
-          node_to_path_id.emplace(path_visit_it->first, current_path_id);
+          node_to_path_id.try_emplace(path_visit_it->first, current_path_id);
       if (!inserted) {
         // If this is already mapped to a path, either it is the same number --
         // in which case we have found a cycle, or it is a different number --
@@ -205,6 +208,7 @@ std::vector<std::vector<const CFGNode*>> GetForcedPaths(
 }
 
 void NodeChainBuilder::InitNodeChains() {
+  chains_.reserve(cfgs_.size());
   auto add_new_chain =
       [&](std::vector<std::vector<const CFGNode*>> chain_nodes) {
         if (chain_nodes.size() == 1 && chain_nodes[0].size() == 1) {
@@ -226,7 +230,7 @@ void NodeChainBuilder::InitNodeChains() {
           }
         }
         InterCfgId chain_id = chain->id();
-        CHECK(chains_.emplace(chain_id, std::move(chain)).second)
+        CHECK(chains_.try_emplace(chain_id, std::move(chain)).second)
             << "Duplicate chain id: " << chain_id;
       };
 
@@ -496,8 +500,9 @@ void NodeChainBuilder::InitChainEdges() {
           src_node_bundle->mutable_intra_chain_out_edges().push_back(&edge);
           return;
         }
-        auto [it, inserted] = chain->mutable_inter_chain_out_edges().emplace(
-            sink_node_chain, std::vector<const CFGEdge*>(1, &edge));
+        auto [it, inserted] =
+            chain->mutable_inter_chain_out_edges().try_emplace(
+                sink_node_chain, std::vector<const CFGEdge*>(1, &edge));
         if (inserted)
           sink_node_chain->mutable_inter_chain_in_edges().insert(chain);
         else
