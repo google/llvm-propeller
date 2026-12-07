@@ -26,6 +26,7 @@
 #include "absl/container/flat_hash_map.h"
 #include "absl/functional/function_ref.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_node.h"
@@ -44,7 +45,7 @@ std::map<llvm::StringRef, SectionLayoutInfo> GenerateLayoutBySection(
     const PropellerCodeLayoutParameters& code_layout_params,
     PropellerStats::CodeLayoutStats& code_layout_stats) {
   std::map<llvm::StringRef, SectionLayoutInfo> layout_info_by_section_name;
-  absl::flat_hash_map<llvm::StringRef, std::vector<const ControlFlowGraph*>>
+  llvm::DenseMap<llvm::StringRef, std::vector<const ControlFlowGraph*>>
       cfgs_by_section_name = program_cfg.GetCfgsBySectionName();
   for (const auto& [section_name, cfgs] : cfgs_by_section_name) {
     CodeLayout code_layout(code_layout_params, cfgs);

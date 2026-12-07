@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "absl/container/flat_hash_map.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg.h"
 #include "propeller/path_clone_evaluator.h"
 #include "propeller/path_node.h"
@@ -33,7 +34,7 @@ namespace propeller {
 // contains the resulting CFGs with clonings applied. `total_score_gain` is the
 // total score gain from applying the clonings.
 struct CloneApplicatorStats {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>>
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>
       clone_cfgs_by_function_index;
   double total_score_gain = 0;
 };

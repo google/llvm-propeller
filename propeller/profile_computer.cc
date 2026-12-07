@@ -25,13 +25,13 @@
 #include "absl/algorithm/container.h"
 #include "absl/base/attributes.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/memory/memory.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Object/ELFTypes.h"
@@ -125,11 +125,11 @@ std::vector<std::string> ExtractProfileNames(const PropellerOptions& options) {
 }
 
 // Generates function profile infos containing prefetch hints and targets.
-absl::flat_hash_map<int, FunctionPrefetchInfo> GeneratePrefetchByFunctionIndex(
+llvm::DenseMap<int, FunctionPrefetchInfo> GeneratePrefetchByFunctionIndex(
     const ProgramCfg& program_cfg,
     const BinaryAddressMapper& binary_address_mapper,
     absl::Span<const CodePrefetchDirective> code_prefetch_directives) {
-  absl::flat_hash_map<int, FunctionPrefetchInfo> function_prefetch_infos;
+  llvm::DenseMap<int, FunctionPrefetchInfo> function_prefetch_infos;
 
   for (const CodePrefetchDirective& code_prefetch_directive :
        code_prefetch_directives) {
@@ -176,7 +176,7 @@ absl::StatusOr<PropellerProfile> PropellerProfileComputer::ComputeProfile() && {
       GenerateLayoutBySection(*program_cfg_, options_.code_layout_params(),
                               stats_.code_layout_stats);
 
-  absl::flat_hash_map<int, FunctionPrefetchInfo> function_prefetch_infos =
+  llvm::DenseMap<int, FunctionPrefetchInfo> function_prefetch_infos =
       GeneratePrefetchByFunctionIndex(*program_cfg_, *binary_address_mapper_,
                                       code_prefetch_directives_);
 

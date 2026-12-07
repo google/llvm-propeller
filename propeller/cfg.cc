@@ -24,11 +24,12 @@
 
 #include "absl/algorithm/container.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/ADT/Twine.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/cfg_edge_kind.h"
@@ -93,10 +94,9 @@ CFGEdge* ControlFlowGraph::CreateEdge(CFGNode* from, CFGNode* to,
 }
 
 void ControlFlowGraph::WriteDotFormat(
-    std::ostream& os,
-    const absl::flat_hash_map<IntraCfgId, int>& layout_index_map,
+    std::ostream& os, const llvm::DenseMap<IntraCfgId, int>& layout_index_map,
     absl::Span<const FunctionPrefetchInfo::PrefetchHint> prefetch_hints) const {
-  absl::flat_hash_set<std::string> node_labels;
+  llvm::StringSet<> node_labels;
   os << "digraph {\n";
   os << "label=\"" << GetPrimaryName().str() << "#" << function_index_
      << "\"\n";
@@ -128,7 +128,7 @@ void ControlFlowGraph::WriteDotFormat(
                             : (llvm::Twine("F_") + llvm::Twine(function_index) +
                                "_" + llvm::Twine(bb_id))
                                   .str();
-    if (node_labels.emplace(label).second) {
+    if (node_labels.insert(label).second) {
       os << label << " [style = \"dashed\"];\n";
     }
     return label;
@@ -269,8 +269,7 @@ void CfgBuilder::ClonePath(int path_pred_bb_index,
 
 void CfgBuilder::ApplyIntraCfgChanges(
     std::vector<std::unique_ptr<CFGEdge>>& intra_edges) {
-  absl::flat_hash_map<int, std::vector<CFGEdge*>>
-      original_edges_by_src_bb_index;
+  llvm::DenseMap<int, std::vector<CFGEdge*>> original_edges_by_src_bb_index;
   for (const std::unique_ptr<CFGEdge>& edge : intra_edges) {
     if (!edge->src()->is_cloned() && !edge->sink()->is_cloned() &&
         edge->kind() == CFGEdgeKind::kBranchOrFallthough) {
@@ -307,7 +306,7 @@ void CfgBuilder::ApplyIntraCfgChanges(
   // warrants that we don't leave any residual edge weights in the edges that
   // are rerouted to the clones, thereby enabling us to determine if a branch
   // will be **never-taken** (which can be used in PropellerCodeLayoutScorer).
-  absl::flat_hash_set<const PathNode*> all_paths_to_drop;
+  llvm::DenseSet<const PathNode*> all_paths_to_drop;
   for (const CfgChangeFromPathCloning& cfg_change : cfg_changes_) {
     all_paths_to_drop.insert(cfg_change.paths_to_drop.begin(),
                              cfg_change.paths_to_drop.end());
@@ -337,7 +336,7 @@ void CfgBuilder::ApplyIntraCfgChanges(
   for (int i = 0; i < cfg_changes_.size(); ++i) {
     int clone_path_index = clone_paths_.size() - cfg_changes_.size() + i;
     const CfgChangeFromPathCloning& cfg_change = cfg_changes_[i];
-    absl::flat_hash_map<int, CFGNode*> clones;
+    llvm::DenseMap<int, CFGNode*> clones;
     for (int j = 0; j < cfg_change.path_to_clone.size(); ++j) {
       int bb_index = cfg_change.path_to_clone[j];
       clones[bb_index] =

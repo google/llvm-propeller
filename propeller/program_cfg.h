@@ -18,13 +18,12 @@
 #include <cstdint>
 #include <memory>
 #include <set>
-#include <string>
 #include <utility>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/memory/memory.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "propeller/cfg.h"
 
@@ -34,7 +33,7 @@ class ProgramCfg {
   // This class represents the whole-program control flow graph.
  public:
   explicit ProgramCfg(
-      absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs)
+      llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs)
       : cfgs_(std::move(cfgs)) {}
 
   ProgramCfg(const ProgramCfg&) = delete;
@@ -43,20 +42,20 @@ class ProgramCfg {
   ProgramCfg& operator=(ProgramCfg&&) = default;
 
   // Builds and returns a map of cfgs keyed by their function indexes.
-  absl::flat_hash_map<int, const ControlFlowGraph*> cfgs_by_index() const {
-    absl::flat_hash_map<int, const ControlFlowGraph*> result;
+  llvm::DenseMap<int, const ControlFlowGraph*> cfgs_by_index() const {
+    llvm::DenseMap<int, const ControlFlowGraph*> result;
     for (const auto& [function_index, cfg] : cfgs_) {
-      result.emplace(function_index, cfg.get());
+      result.try_emplace(function_index, cfg.get());
     }
     return result;
   }
 
   // Builds and returns a map of cfgs keyed by their function names.
-  absl::flat_hash_map<std::string, const ControlFlowGraph*> cfgs_by_name()
+  llvm::DenseMap<llvm::StringRef, const ControlFlowGraph*> cfgs_by_name()
       const {
-    absl::flat_hash_map<std::string, const ControlFlowGraph*> result;
+    llvm::DenseMap<llvm::StringRef, const ControlFlowGraph*> result;
     for (const auto& [function_index, cfg] : cfgs_) {
-      CHECK(result.emplace(cfg->GetPrimaryName().str(), cfg.get()).second)
+      CHECK(result.try_emplace(cfg->GetPrimaryName(), cfg.get()).second)
           << " Duplicate function name: " << cfg->GetPrimaryName().str();
     }
     return result;
@@ -66,7 +65,7 @@ class ProgramCfg {
   std::vector<const ControlFlowGraph*> GetCfgs() const;
 
   // Returns a map from section names to the CFGs associated with them.
-  absl::flat_hash_map<llvm::StringRef, std::vector<const ControlFlowGraph*>>
+  llvm::DenseMap<llvm::StringRef, std::vector<const ControlFlowGraph*>>
   GetCfgsBySectionName() const;
 
   // Returns the cfg with function_index `index` or `nullptr` if it does not
@@ -87,15 +86,15 @@ class ProgramCfg {
   // two incoming intra-function edges at least as heavy as
   // `hot_edge_frequency_threshold`. Basic block indexes are returned in a map
   // keyed by their function index.
-  absl::flat_hash_map<int, std::set<int>> GetHotJoinNodes(
+  llvm::DenseMap<int, std::set<int>> GetHotJoinNodes(
       int64_t hot_node_frequency_threshold,
       int64_t hot_edge_frequency_threshold) const;
 
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>>
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>
   release_cfgs_by_index() && {
-    absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> ret;
+    llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> ret;
     for (auto& [function_index, cfg] : cfgs_) {
-      ret.emplace(
+      ret.try_emplace(
           function_index,
           absl::WrapUnique(const_cast<ControlFlowGraph*>(cfg.release())));
     }
@@ -104,7 +103,7 @@ class ProgramCfg {
 
  private:
   // Cfgs indexed by function index.
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs_;
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs_;
 };
 }  // namespace propeller
 

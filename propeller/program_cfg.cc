@@ -20,8 +20,8 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "propeller/cfg.h"
 
@@ -37,10 +37,9 @@ std::vector<const ControlFlowGraph*> ProgramCfg::GetCfgs() const {
   return cfgs;
 }
 
-absl::flat_hash_map<llvm::StringRef, std::vector<const ControlFlowGraph*>>
+llvm::DenseMap<llvm::StringRef, std::vector<const ControlFlowGraph*>>
 ProgramCfg::GetCfgsBySectionName() const {
-  absl::flat_hash_map<llvm::StringRef, std::vector<const ControlFlowGraph*>>
-      result;
+  llvm::DenseMap<llvm::StringRef, std::vector<const ControlFlowGraph*>> result;
   for (const auto& [function_index, cfg] : cfgs_) {
     result[cfg->section_name()].push_back(cfg.get());
   }
@@ -56,9 +55,9 @@ int64_t ProgramCfg::GetNodeFrequencyThreshold(
     int node_index;
     int64_t frequency;
   };
-  absl::flat_hash_map<int, std::vector<int64_t>> node_frequencies;
+  llvm::DenseMap<int, std::vector<int64_t>> node_frequencies;
   for (const auto& [function_index, cfg] : cfgs_) {
-    node_frequencies.emplace(function_index, cfg->GetNodeFrequencies());
+    node_frequencies.try_emplace(function_index, cfg->GetNodeFrequencies());
   }
   std::vector<NodeFrequencyInfo> hot_nodes;
   for (const auto& [function_index, frequencies] : node_frequencies) {
@@ -85,17 +84,18 @@ int64_t ProgramCfg::GetNodeFrequencyThreshold(
   return hot_nodes[cutoff_index].frequency;
 }
 
-absl::flat_hash_map<int, std::set<int>> ProgramCfg::GetHotJoinNodes(
+llvm::DenseMap<int, std::set<int>> ProgramCfg::GetHotJoinNodes(
     int64_t hot_node_frequency_threshold,
     int64_t hot_edge_frequency_threshold) const {
-  absl::flat_hash_map<int, std::set<int>> hot_join_nodes;
+  llvm::DenseMap<int, std::set<int>> hot_join_nodes;
 
   for (const auto& [function_index, cfg] : cfgs_) {
     std::vector<int> hot_join_bbs = cfg->GetHotJoinNodes(
         hot_node_frequency_threshold, hot_edge_frequency_threshold);
     if (hot_join_bbs.empty()) continue;
-    hot_join_nodes.emplace(function_index, std::set<int>(hot_join_bbs.begin(),
-                                                         hot_join_bbs.end()));
+    hot_join_nodes.try_emplace(
+        function_index,
+        std::set<int>(hot_join_bbs.begin(), hot_join_bbs.end()));
   }
   return hot_join_nodes;
 }

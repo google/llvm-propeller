@@ -23,13 +23,13 @@
 #include <utility>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
 #include "google/protobuf/io/zero_copy_stream_impl.h"  // for "proto2::io::FileInputStream"
 #include "google/protobuf/text_format.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Object/ELFTypes.h"
@@ -88,14 +88,14 @@ std::unique_ptr<CFGNode> CreateNodeFromNodePb(int function_index,
 // Calls `CalculateNodeFreqs` after creating the cfgs.
 std::unique_ptr<ProtoProgramCfg> BuildFromCfgProto(
     const ProgramCfgPb& program_cfg_pb) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs;
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs;
   // When we construct Symbols/CFGs from protobuf, bump_ptr_allocator_ and
   // string_saver_ are used to keep all the string content. (Whereas in case of
   // constructing from binary files, the strings are kept in
   // binary_file_content.)
   auto bump_ptr_allocator = std::make_unique<llvm::BumpPtrAllocator>();
   auto string_saver = std::make_unique<llvm::StringSaver>(*bump_ptr_allocator);
-  absl::flat_hash_map<InterCfgId, CFGNode*> id_to_node_map;
+  llvm::DenseMap<InterCfgId, CFGNode*> id_to_node_map;
   // Now construct the CFG.
   for (const auto& cfg_pb : program_cfg_pb.cfg()) {
     llvm::SmallVector<llvm::StringRef, 3> names;
@@ -110,7 +110,7 @@ std::unique_ptr<ProtoProgramCfg> BuildFromCfgProto(
       id_to_node_map.try_emplace(node->inter_cfg_id(), node.get());
       nodes.push_back(std::move(node));
     }
-    CHECK(cfgs.emplace(
+    CHECK(cfgs.try_emplace(
                   cfg_pb.function_index(),
                   std::make_unique<ControlFlowGraph>(
                       cfg_pb.section_name(), cfg_pb.function_index(),
@@ -168,7 +168,7 @@ absl::StatusOr<std::unique_ptr<ProtoProgramCfg>> BuildFromCfgProtoPath(
 // Creates a whole program cfg from a `MultiCfgArg`. Calls `CalculateNodeFreqs`
 // on every cfg.
 std::unique_ptr<ProgramCfg> BuildFromCfgArg(MultiCfgArg multi_cfg_arg) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(std::move(multi_cfg_arg)).Build();
   return std::make_unique<ProgramCfg>(std::move(cfgs));
 }

@@ -19,9 +19,9 @@
 #include <memory>
 #include <utility>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/addr2cu.h"
 #include "propeller/binary_address_mapper.h"
 #include "propeller/branch_aggregation.h"
@@ -66,16 +66,15 @@ class ProgramCfgBuilder {
   // edge into `tmp_edge_map` with the key being the pair `{from_bb, to_bb}`.
   CFGEdge* InternalCreateEdge(
       int from_bb_index, int to_bb_index, int64_t weight, CFGEdgeKind edge_kind,
-      const absl::flat_hash_map<InterCfgId, CFGNode*>& tmp_node_map,
-      absl::flat_hash_map<std::pair<InterCfgId, InterCfgId>, CFGEdge*>*
+      const llvm::DenseMap<InterCfgId, CFGNode*>& tmp_node_map,
+      llvm::DenseMap<std::pair<InterCfgId, InterCfgId>, CFGEdge*>*
           tmp_edge_map);
 
   void CreateFallthroughs(
       const BranchAggregation& branch_aggregation,
-      const absl::flat_hash_map<InterCfgId, CFGNode*>& tmp_node_map,
-      absl::flat_hash_map<std::pair<int, int>, int64_t>*
-          tmp_bb_fallthrough_counters,
-      absl::flat_hash_map<std::pair<InterCfgId, InterCfgId>, CFGEdge*>*
+      const llvm::DenseMap<InterCfgId, CFGNode*>& tmp_node_map,
+      llvm::DenseMap<std::pair<int, int>, int64_t>* tmp_bb_fallthrough_counters,
+      llvm::DenseMap<std::pair<InterCfgId, InterCfgId>, CFGEdge*>*
           tmp_edge_map);
 
   // Create control flow graph edges from branch_counters_. For each address
@@ -86,12 +85,12 @@ class ProgramCfgBuilder {
   // pair.
   absl::Status CreateEdges(
       const BranchAggregation& branch_aggregation,
-      const absl::flat_hash_map<InterCfgId, CFGNode*>& node_map);
+      const llvm::DenseMap<InterCfgId, CFGNode*>& node_map);
 
   const BinaryAddressMapper* binary_address_mapper_;
   PropellerStats* stats_;
   // Maps from function index to its CFG.
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs_;
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs_;
 };
 }  // namespace propeller
 

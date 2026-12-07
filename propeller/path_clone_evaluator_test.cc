@@ -27,6 +27,7 @@
 #include "absl/types/span.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/Twine.h"
 #include "propeller/bb_handle.h"
 #include "propeller/cfg.h"
@@ -204,26 +205,26 @@ absl::flat_hash_map<int, FunctionPathProfileArg> GetMapByIndex(
 ProgramPathProfileArg GetDefaultPathProfileArg() {
   auto children_of_3_args = GetMapByIndex(
       {{.node_bb_index = 4,
-        .path_pred_info =
-            {.entries = {{1,
-                          {.freq = 160,
-                           .cache_pressure = 7.2,
-                           .call_freqs = {{CallRetInfo{.callee = 7}, 80},
-                                          {CallRetInfo{.callee = 8}, 80}}}},
-                         {2,
-                          {.freq = 4,
-                           .cache_pressure = 6.2,
-                           .call_freqs = {{CallRetInfo{.callee = 7}, 4},
-                                          {CallRetInfo{.callee = 8}, 0}}}}},
-             .missing_pred_entry =
-                 {.freq = 9,
-                  .call_freqs = {{CallRetInfo{.callee = 7}, 4},
-                                 {CallRetInfo{.callee = 8}, 5}}}},
+        .path_pred_info = {
+            .entries = {{1,
+                         {.freq = 160,
+                          .cache_pressure = 7.2,
+                          .call_freqs = {{CallRetInfo{.callee = 7}, 80},
+                                         {CallRetInfo{.callee = 8}, 80}}}},
+                        {2,
+                         {.freq = 4,
+                          .cache_pressure = 6.2,
+                          .call_freqs = {{CallRetInfo{.callee = 7}, 4},
+                                         {CallRetInfo{.callee = 8}, 0}}}}},
+            .missing_pred_entry = {
+                .freq = 9,
+                .call_freqs = {{CallRetInfo{.callee = 7}, 4},
+                               {CallRetInfo{.callee = 8}, 5}}}},
         .children_args = GetMapByIndex(
             {{.node_bb_index = 5,
-              .path_pred_info = {.entries = {{1, {.freq = 160}},
-                                             {2, {.freq = 4}}},
-                                 .missing_pred_entry = {.freq = 9}}}})},
+              .path_pred_info = {
+                  .entries = {{1, {.freq = 160}}, {2, {.freq = 4}}},
+                  .missing_pred_entry = {.freq = 9}}}})},
        {.node_bb_index = 5,
         .path_pred_info = {.entries = {{1, {.freq = 13}}, {2, {.freq = 649}}},
                            .missing_pred_entry = {.freq = 28}}},
@@ -241,27 +242,27 @@ ProgramPathProfileArg GetDefaultPathProfileArg() {
           {{.function_index = 6,
             .path_node_args = GetMapByIndex(
                 {{.node_bb_index = 3,
-                  .path_pred_info = {.entries = {{1, {.freq = 195}},
-                                                 {2, {.freq = 656}}},
-                                     .missing_pred_entry = {.freq = 38}},
+                  .path_pred_info = {
+                      .entries = {{1, {.freq = 195}}, {2, {.freq = 656}}},
+                      .missing_pred_entry = {.freq = 38}},
                   .children_args = children_of_3_args},
                  {.node_bb_index = 4,
-                  .path_pred_info =
-                      {.entries =
-                           {{2,
-                             {.freq = 10,
-                              .cache_pressure = 8.2,
-                              .call_freqs = {{CallRetInfo{.callee = 7}, 10},
-                                             {CallRetInfo{.callee = 8}, 0}}}},
-                            {3,
-                             {.freq = 173,
-                              .cache_pressure = 9.2,
-                              .call_freqs = {{CallRetInfo{.callee = 7}, 89},
-                                             {CallRetInfo{.callee = 8}, 84}}}}},
-                       .missing_pred_entry =
-                           {.freq = 2,
-                            .call_freqs = {{CallRetInfo{.callee = 7}, 1},
-                                           {CallRetInfo{.callee = 8}, 1}}}},
+                  .path_pred_info = {
+                      .entries = {
+                          {2,
+                           {.freq = 10,
+                            .cache_pressure = 8.2,
+                            .call_freqs = {{CallRetInfo{.callee = 7}, 10},
+                                           {CallRetInfo{.callee = 8}, 0}}}},
+                          {3,
+                           {.freq = 173,
+                            .cache_pressure = 9.2,
+                            .call_freqs = {{CallRetInfo{.callee = 7}, 89},
+                                           {CallRetInfo{.callee = 8}, 84}}}}},
+                      .missing_pred_entry = {
+                          .freq = 2,
+                          .call_freqs = {{CallRetInfo{.callee = 7}, 1},
+                                         {CallRetInfo{.callee = 8}, 1}}}},
                   .children_args = children_of_4_args}})}})};
 }
 
@@ -320,45 +321,44 @@ ProgramPathProfileArg GetDefaultPathProfileArg() {
 //                   *   +-------+
 // **************************************************************
 MultiCfgArg GetDefaultProgramCfgArg() {
-  return {
-      .cfg_args =
-          {{".text",
-            6,
-            "foo",
-            {{0x1000, 0, 0x10, {.CanFallThrough = true}},
-             {0x1010,
-              1,
-              0x7,
-              {.CanFallThrough = false, .HasIndirectBranch = true}},
-             {0x102a, 2, 0x4, {.CanFallThrough = true}},
-             {0x1030, 3, 0x8, {.CanFallThrough = true}},
-             {0x1038, 4, 0x20, {.CanFallThrough = true}},
-             {0x1060, 5, 0x6, {.HasReturn = true, .CanFallThrough = false}}},
-            {{0, 1, 181, CFGEdgeKind::kBranchOrFallthough},
-             {0, 2, 660, CFGEdgeKind::kBranchOrFallthough},
-             {1, 3, 196, CFGEdgeKind::kBranchOrFallthough},
-             {2, 3, 656, CFGEdgeKind::kBranchOrFallthough},
-             {2, 4, 10, CFGEdgeKind::kBranchOrFallthough},
-             {3, 1, 10, CFGEdgeKind::kBranchOrFallthough},
-             {3, 4, 175, CFGEdgeKind::kBranchOrFallthough},
-             {3, 5, 690, CFGEdgeKind::kBranchOrFallthough},
-             {4, 5, 185, CFGEdgeKind::kBranchOrFallthough}}},
-           {".text",
-            7,
-            "bar",
-            {{0x2000, 0, 0x20, {.CanFallThrough = true}},
-             {0x2020, 1, 0x12, {.HasReturn = true}}},
-            {{0, 1, 90, CFGEdgeKind::kBranchOrFallthough}}},
-           {".text",
-            8,
-            "baz",
-            {{0x3000, 0, 0x30, {.CanFallThrough = true}},
-             {0x3030, 1, 0x13, {.HasReturn = true}}},
-            {{0, 1, 85, CFGEdgeKind::kBranchOrFallthough}}}},
-      .inter_edge_args = {{6, 4, 7, 0, 90, CFGEdgeKind::kCall},
-                          {7, 1, 6, 4, 90, CFGEdgeKind::kRet},
-                          {6, 4, 8, 0, 85, CFGEdgeKind::kCall},
-                          {8, 1, 6, 4, 85, CFGEdgeKind::kRet}}};
+  return {.cfg_args = {
+              {".text",
+               6,
+               "foo",
+               {{0x1000, 0, 0x10, {.CanFallThrough = true}},
+                {0x1010,
+                 1,
+                 0x7,
+                 {.CanFallThrough = false, .HasIndirectBranch = true}},
+                {0x102a, 2, 0x4, {.CanFallThrough = true}},
+                {0x1030, 3, 0x8, {.CanFallThrough = true}},
+                {0x1038, 4, 0x20, {.CanFallThrough = true}},
+                {0x1060, 5, 0x6, {.HasReturn = true, .CanFallThrough = false}}},
+               {{0, 1, 181, CFGEdgeKind::kBranchOrFallthough},
+                {0, 2, 660, CFGEdgeKind::kBranchOrFallthough},
+                {1, 3, 196, CFGEdgeKind::kBranchOrFallthough},
+                {2, 3, 656, CFGEdgeKind::kBranchOrFallthough},
+                {2, 4, 10, CFGEdgeKind::kBranchOrFallthough},
+                {3, 1, 10, CFGEdgeKind::kBranchOrFallthough},
+                {3, 4, 175, CFGEdgeKind::kBranchOrFallthough},
+                {3, 5, 690, CFGEdgeKind::kBranchOrFallthough},
+                {4, 5, 185, CFGEdgeKind::kBranchOrFallthough}}},
+              {".text",
+               7,
+               "bar",
+               {{0x2000, 0, 0x20, {.CanFallThrough = true}},
+                {0x2020, 1, 0x12, {.HasReturn = true}}},
+               {{0, 1, 90, CFGEdgeKind::kBranchOrFallthough}}},
+              {".text",
+               8,
+               "baz",
+               {{0x3000, 0, 0x30, {.CanFallThrough = true}},
+                {0x3030, 1, 0x13, {.HasReturn = true}}},
+               {{0, 1, 85, CFGEdgeKind::kBranchOrFallthough}}}},
+          .inter_edge_args = {{6, 4, 7, 0, 90, CFGEdgeKind::kCall},
+                              {7, 1, 6, 4, 90, CFGEdgeKind::kRet},
+                              {6, 4, 8, 0, 85, CFGEdgeKind::kCall},
+                              {8, 1, 6, 4, 85, CFGEdgeKind::kRet}}};
 }
 
 TEST(PathCloneEvaluator, EvaluatesAndReturnsClonings) {
@@ -546,12 +546,11 @@ TEST(ApplyCloningsTest, ChangesIntraCfg) {
   CfgChangeFromPathCloning cfg_change = {
       .path_pred_bb_index = 1,
       .path_to_clone = {3, 4},
-      .paths_to_drop =
-          {
-              function_path_profile.GetPathTree(3),
-              function_path_profile.GetPathTree(3)->GetChild(4),
-              function_path_profile.GetPathTree(4),
-          },
+      .paths_to_drop = {
+          function_path_profile.GetPathTree(3),
+          function_path_profile.GetPathTree(3)->GetChild(4),
+          function_path_profile.GetPathTree(4),
+      },
       .intra_edge_reroutes = {{.src_bb_index = 1,
                                .sink_bb_index = 3,
                                .src_is_cloned = false,
@@ -576,7 +575,7 @@ TEST(ApplyCloningsTest, ChangesIntraCfg) {
                                .sink_is_cloned = false,
                                .kind = CFGEdgeKind::kBranchOrFallthough,
                                .weight = 50}}};
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs_by_index =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs_by_index =
       std::move(*std::move(program_cfg)).release_cfgs_by_index();
   ControlFlowGraph* cfg = cfgs_by_index.at(6).get();
   ASSERT_NE(cfg, nullptr);
@@ -623,7 +622,7 @@ TEST(ApplyCloningsTest, ChangesIntraCfg) {
 TEST(EvaluateOneCloning, RejectsNonProfitableCloning) {
   std::unique_ptr<ProgramCfg> program_cfg =
       BuildFromCfgArg(GetDefaultProgramCfgArg());
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs_by_index =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs_by_index =
       std::move(*std::move(program_cfg)).release_cfgs_by_index();
   ControlFlowGraph* foo_cfg = cfgs_by_index.at(6).get();
   ASSERT_NE(foo_cfg, nullptr);

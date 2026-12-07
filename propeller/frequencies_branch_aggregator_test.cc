@@ -138,25 +138,24 @@ TEST(FrequenciesBranchAggregator, AggregateInfersUnconditionalFallthroughs) {
           .Aggregate(BinaryAddressMapper(
                          /*selected_functions=*/{1}, /*bb_addr_map=*/
                          {{{{.BaseAddress = 0x1000,
-                             .BBEntries =
-                                 {
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/0, /*Offset=*/0, /*Size=*/4,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{},
-                                         /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/1, /*Offset=*/8, /*Size=*/8,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{},
-                                         /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/2, /*Offset=*/16,
-                                         /*Size=*/4,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{},
-                                         /*Hash=*/0),
-                                 }}}}},
+                             .BBEntries = {
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/0, /*Offset=*/0, /*Size=*/4,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{},
+                                     /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/1, /*Offset=*/8, /*Size=*/8,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{},
+                                     /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/2, /*Offset=*/16,
+                                     /*Size=*/4,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{},
+                                     /*Hash=*/0),
+                             }}}}},
                          /*bb_handles=*/
                          {{.function_index = 0, .bb_index = 0},
                           {.function_index = 0, .bb_index = 1},
@@ -182,25 +181,24 @@ TEST(FrequenciesBranchAggregator, AggregatePropagatesFallthroughs) {
           .Aggregate(BinaryAddressMapper(
                          /*selected_functions=*/{1}, /*bb_addr_map=*/
                          {{{{.BaseAddress = 0x1000,
-                             .BBEntries =
-                                 {
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/0, /*Offset=*/0x0, /*Size=*/4,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/1, /*Offset=*/0x4, /*Size=*/8,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/2, /*Offset=*/0x10, /*Size=*/4,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/3, /*Offset=*/0x14, /*Size=*/4,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                 }}}}},
+                             .BBEntries = {
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/0, /*Offset=*/0x0, /*Size=*/4,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/1, /*Offset=*/0x4, /*Size=*/8,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/2, /*Offset=*/0x10, /*Size=*/4,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/3, /*Offset=*/0x14, /*Size=*/4,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                             }}}}},
                          /*bb_handles=*/
                          {{.function_index = 0, .bb_index = 0},
                           {.function_index = 0, .bb_index = 1},
@@ -224,17 +222,16 @@ TEST(FrequenciesBranchAggregator, AggregateRespectsNotTakenBranches) {
           .Aggregate(BinaryAddressMapper(
                          /*selected_functions=*/{1}, /*bb_addr_map=*/
                          {{{{.BaseAddress = 0x1000,
-                             .BBEntries =
-                                 {
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/0, /*Offset=*/0, /*Size=*/4,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/1, /*Offset=*/8, /*Size=*/8,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                 }}}}},
+                             .BBEntries = {
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/0, /*Offset=*/0, /*Size=*/4,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/1, /*Offset=*/8, /*Size=*/8,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                             }}}}},
                          /*bb_handles=*/
                          {{.function_index = 0, .bb_index = 0},
                           {.function_index = 0, .bb_index = 1}},
@@ -256,21 +253,20 @@ TEST(FrequenciesBranchAggregator, AggregateIgnoresMidFunctionNotTakenBranches) {
           .Aggregate(BinaryAddressMapper(
                          /*selected_functions=*/{1}, /*bb_addr_map=*/
                          {{{{.BaseAddress = 0x1000,
-                             .BBEntries =
-                                 {
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/0, /*Offset=*/0, /*Size=*/4,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/1, /*Offset=*/8, /*Size=*/8,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/2, /*Offset=*/16, /*Size=*/4,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                 }}}}},
+                             .BBEntries = {
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/0, /*Offset=*/0, /*Size=*/4,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/1, /*Offset=*/8, /*Size=*/8,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/2, /*Offset=*/16, /*Size=*/4,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                             }}}}},
                          /*bb_handles=*/
                          {{.function_index = 0, .bb_index = 0},
                           {.function_index = 0, .bb_index = 1},
@@ -296,17 +292,16 @@ TEST(FrequenciesBranchAggregator,
           .Aggregate(BinaryAddressMapper(
                          /*selected_functions=*/{1}, /*bb_addr_map=*/
                          {{{{.BaseAddress = 0x1000,
-                             .BBEntries =
-                                 {
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/0, /*Offset=*/0, /*Size=*/4,
-                                         /*Metadata=*/{.CanFallThrough = false},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/1, /*Offset=*/8, /*Size=*/8,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                 }}}}},
+                             .BBEntries = {
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/0, /*Offset=*/0, /*Size=*/4,
+                                     /*Metadata=*/{.CanFallThrough = false},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/1, /*Offset=*/8, /*Size=*/8,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                             }}}}},
                          /*bb_handles=*/
                          {{.function_index = 0, .bb_index = 0},
                           {.function_index = 0, .bb_index = 1}},
@@ -326,21 +321,20 @@ TEST(FrequenciesBranchAggregator, AggregatesBlocksEndingInBranches) {
           .Aggregate(BinaryAddressMapper(
                          /*selected_functions=*/{1}, /*bb_addr_map=*/
                          {{{{.BaseAddress = 0x1000,
-                             .BBEntries =
-                                 {
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/0, /*Offset=*/0x0, /*Size=*/4,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/1, /*Offset=*/0x4, /*Size=*/8,
-                                         /*Metadata=*/{.CanFallThrough = true},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                     BBAddrMap::BBEntry(
-                                         /*ID=*/2, /*Offset=*/0x14, /*Size=*/4,
-                                         /*Metadata=*/{},
-                                         /*CallsiteOffsets=*/{}, /*Hash=*/0),
-                                 }}}}},
+                             .BBEntries = {
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/0, /*Offset=*/0x0, /*Size=*/4,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/1, /*Offset=*/0x4, /*Size=*/8,
+                                     /*Metadata=*/{.CanFallThrough = true},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                                 BBAddrMap::BBEntry(
+                                     /*ID=*/2, /*Offset=*/0x14, /*Size=*/4,
+                                     /*Metadata=*/{},
+                                     /*CallsiteOffsets=*/{}, /*Hash=*/0),
+                             }}}}},
                          /*bb_handles=*/
                          {{.function_index = 0, .bb_index = 0},
                           {.function_index = 0, .bb_index = 1},

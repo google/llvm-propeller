@@ -26,13 +26,13 @@
 #include "absl/algorithm/container.h"
 #include "absl/base/attributes.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/functional/function_ref.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseMapInfo.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/Hashing.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
@@ -77,10 +77,10 @@ struct ConflictEdges {
     }
   };
   // All path predecessor edges for the already-applied cloning.
-  absl::flat_hash_set<IntraEdge> path_pred_edges;
+  llvm::DenseSet<IntraEdge> path_pred_edges;
   // All original intra-function edges which have been modified by the
   // already-applied clonings.
-  absl::flat_hash_set<IntraEdge> affected_edges;
+  llvm::DenseSet<IntraEdge> affected_edges;
 };
 
 // Represents a CFG change from applying a single `PathCloning`.
@@ -336,7 +336,7 @@ class ControlFlowGraph {
     return inter_edges_;
   }
 
-  const absl::flat_hash_map<int, std::vector<int>>& clones_by_bb_index() const {
+  const llvm::DenseMap<int, std::vector<int>>& clones_by_bb_index() const {
     return clones_by_bb_index_;
   }
 
@@ -395,11 +395,10 @@ class ControlFlowGraph {
   // (red) in the dot format. `layout_index_map` can be a partial map. If
   // `prefetch_hints` is not empty, then prefetch directives will be visualized
   // in the dot format.
-  void WriteDotFormat(
-      std::ostream& os,
-      const absl::flat_hash_map<IntraCfgId, int>& layout_index_map,
-      absl::Span<const FunctionPrefetchInfo::PrefetchHint> prefetch_hints)
-      const;
+  void WriteDotFormat(std::ostream& os,
+                      const llvm::DenseMap<IntraCfgId, int>& layout_index_map,
+                      absl::Span<const FunctionPrefetchInfo::PrefetchHint>
+                          prefetch_hints) const;
 
   // Returns the bb_indexes of hot join nodes in this CFG. These are nodes which
   // have a frequency of at least `hot_node_frequency_threshold` and at least
@@ -445,7 +444,7 @@ class ControlFlowGraph {
   // Indices of cloned CFG nodes mapped by bb_indexes of the original nodes.
   // `clone_number` of each node in this map must be equal to 1 + its index in
   // its vector.
-  absl::flat_hash_map<int, std::vector<int>> clones_by_bb_index_;
+  llvm::DenseMap<int, std::vector<int>> clones_by_bb_index_;
 
   // Cloned paths starting with their path predecessor block. Each path is
   // represented as a vector of indices in `nodes_`.
@@ -532,7 +531,7 @@ class CfgBuilder {
   const ControlFlowGraph* cfg_;
   std::vector<std::unique_ptr<CFGNode>> nodes_;
   std::vector<std::vector<int>> clone_paths_;
-  absl::flat_hash_map<int, int> current_clone_numbers_;
+  llvm::DenseMap<int, int> current_clone_numbers_;
   std::vector<CfgChangeFromPathCloning> cfg_changes_;
   ConflictEdges conflict_edges_;
 };

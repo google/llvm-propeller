@@ -25,10 +25,10 @@
 
 #include "absl/algorithm/container.h"
 #include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/statusor.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/cfg_edge_kind.h"
@@ -60,7 +60,7 @@ void CreateInterFunctionEdges(
     const ProgramCfg& program_cfg,
     const std::map<int, std::vector<CfgChangeFromPathCloning>>&
         cfg_changes_by_function_index,
-    absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>>&
+    llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>&
         clone_cfgs_by_index) {
   // Mirror original inter-function edges in `program_cfg` onto
   // `clone_cfgs_by_index`.
@@ -242,7 +242,7 @@ CloneApplicatorStats ApplyClonings(
   double total_score_gain = 0;
 
   LOG(INFO) << "Applying clonings...";
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>>
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>
       clone_cfgs_by_function_index;
   std::map<int, std::vector<CfgChangeFromPathCloning>>
       cfg_changes_by_function_index;
@@ -308,7 +308,7 @@ CloneApplicatorStats ApplyClonings(
     }
     if (cfg_builder.cfg_changes().empty()) continue;
     CHECK(clone_cfgs_by_function_index
-              .insert({function_index, std::move(cfg_builder).Build()})
+              .try_emplace(function_index, std::move(cfg_builder).Build())
               .second);
   }
 
@@ -316,9 +316,9 @@ CloneApplicatorStats ApplyClonings(
   // clone_cfgs_by_function_index map, so we can recreate the inter-function
   // edges.
   for (const auto& [function_index, cfg] : program_cfg.cfgs_by_index()) {
-    clone_cfgs_by_function_index.lazy_emplace(
-        function_index,
-        [&](const auto& ctor) { ctor(function_index, CloneCfg(*cfg)); });
+    auto [it, inserted] =
+        clone_cfgs_by_function_index.try_emplace(function_index);
+    if (inserted) it->second = CloneCfg(*cfg);
   }
   CreateInterFunctionEdges(program_cfg, cfg_changes_by_function_index,
                            clone_cfgs_by_function_index);

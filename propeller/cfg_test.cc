@@ -18,9 +18,9 @@
 #include <memory>
 #include <sstream>
 
-#include "absl/container/flat_hash_map.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "propeller/cfg_edge_kind.h"
@@ -48,16 +48,16 @@ TEST(LlvmPropellerCfg, CalculateNodeFreqsWithCallsAndReturns) {
   // and 1 CFG nodes. foo calls each of bar and baz from its entry node with
   // different frequencies. We verify that the node frequencies are correctly
   // calculated based on the call and return edges with highest frequencies.
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
-          {.cfg_args =
-               {{".section",
-                 0,
-                 "foo",
-                 {{0x1000, 0, 0x10}, {0x1010, 1, 0x7}, {0x1020, 2, 0xa}},
-                 {}},
-                {".section", 1, "bar", {{0x2000, 0, 0x20}}, {}},
-                {".section", 2, "baz", {{0x3000, 0, 0x10}}, {}}},
+          {.cfg_args = {
+               {".section",
+                0,
+                "foo",
+                {{0x1000, 0, 0x10}, {0x1010, 1, 0x7}, {0x1020, 2, 0xa}},
+                {}},
+               {".section", 1, "bar", {{0x2000, 0, 0x20}}, {}},
+               {".section", 2, "baz", {{0x3000, 0, 0x10}}, {}}},
            .inter_edge_args = {{0, 0, 1, 0, 10, CFGEdgeKind::kCall},
                                {1, 0, 0, 0, 8, CFGEdgeKind::kRet},
                                {0, 0, 2, 0, 7, CFGEdgeKind::kCall},
@@ -75,7 +75,7 @@ TEST(LlvmPropellerCfg, CalculateNodeFreqs_FunctionWithLoop) {
   // This test sets up a CFG with 4 nodes, where 2 nodes constitute a loop.
   // We verify that the node frequencies are appropriately calculated based on
   // the aggregation of in and out edge frequencies.
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
           {.cfg_args = {{".text",
                          0,
@@ -95,7 +95,7 @@ TEST(LlvmPropellerCfg, CalculateNodeFreqs_FunctionWithLoop) {
 }
 
 TEST(LlvmPropellerCfg, GetDotFormat) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
           {.cfg_args = {{".foo_section",
                          0,
@@ -134,7 +134,7 @@ TEST(LlvmPropellerCfg, GetDotFormat) {
 }
 
 TEST(LlvmPropellerCfg, GetDotFormatWithPrefetchHints) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
           {.cfg_args = {{".foo_section",
                          0,
@@ -186,7 +186,7 @@ TEST(LlvmPropellerCfg, GetDotFormatWithPrefetchHints) {
 }
 
 TEST(LlvmPropellerCfg, GetHotJoinNodes) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
           {.cfg_args = {{".foo_section",
                          0,
@@ -218,7 +218,7 @@ TEST(LlvmPropellerCfg, GetHotJoinNodes) {
 }
 
 TEST(LlvmPropellerCfg, CloneCfg) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
           {.cfg_args = {{".foo_section",
                          0,
@@ -278,24 +278,24 @@ TEST(LlvmPropellerCfg, ClonesPreserveFunctionInfo) {
 }
 
 TEST(LlvmPropellerCfg, GetNodeFrequencyStats) {
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
-          {.cfg_args =
-               {{".foo_section",
-                 0,
-                 "foo",
-                 {{0x1000, 0, 0x10, {.CanFallThrough = true}},
-                  {0x1010, 1, 0x7, {.CanFallThrough = true}},
-                  {0x1020, 2, 0x0, {.CanFallThrough = true}},
-                  {0x1020, 3, 0xa, {.IsEHPad = true, .CanFallThrough = true}},
-                  {0x102a,
-                   4,
-                   0x4,
-                   {.HasReturn = true, .CanFallThrough = false}}},
-                 {{0, 2, 10, CFGEdgeKind::kBranchOrFallthough},
-                  {2, 3, 95, CFGEdgeKind::kBranchOrFallthough},
-                  {3, 2, 100, CFGEdgeKind::kBranchOrFallthough},
-                  {3, 4, 10, CFGEdgeKind::kBranchOrFallthough}}}}})
+          {.cfg_args = {
+               {".foo_section",
+                0,
+                "foo",
+                {{0x1000, 0, 0x10, {.CanFallThrough = true}},
+                 {0x1010, 1, 0x7, {.CanFallThrough = true}},
+                 {0x1020, 2, 0x0, {.CanFallThrough = true}},
+                 {0x1020, 3, 0xa, {.IsEHPad = true, .CanFallThrough = true}},
+                 {0x102a,
+                  4,
+                  0x4,
+                  {.HasReturn = true, .CanFallThrough = false}}},
+                {{0, 2, 10, CFGEdgeKind::kBranchOrFallthough},
+                 {2, 3, 95, CFGEdgeKind::kBranchOrFallthough},
+                 {3, 2, 100, CFGEdgeKind::kBranchOrFallthough},
+                 {3, 4, 10, CFGEdgeKind::kBranchOrFallthough}}}}})
           .Build();
 
   ASSERT_THAT(cfgs, UnorderedElementsAre(Key(0)));

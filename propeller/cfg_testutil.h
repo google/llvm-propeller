@@ -21,8 +21,8 @@
 #include <memory>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Object/ELFTypes.h"
 #include "propeller/cfg.h"
@@ -83,7 +83,7 @@ class TestCfgBuilder {
       : multi_cfg_arg_(multi_cfg_arg) {}
 
   // Builds and returns the CFG.
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> Build() &&;
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> Build() &&;
 
  private:
   // Creates and returns a vector of nodes corresponding to one CFG with
@@ -102,11 +102,11 @@ class TestCfgBuilder {
 
   MultiCfgArg multi_cfg_arg_;
   // Created CFGs mapped by their function_index.
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>>
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>
       cfgs_by_function_index_;
   // Created nodes mapped first by their function_index and then by their
   // bb_index.
-  absl::flat_hash_map<int, absl::flat_hash_map<int, CFGNode*>>
+  llvm::DenseMap<int, llvm::DenseMap<int, CFGNode*>>
       nodes_by_function_and_bb_index_;
 };
 }  // namespace propeller

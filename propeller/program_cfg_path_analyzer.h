@@ -29,6 +29,7 @@
 #include "absl/container/flat_hash_set.h"
 #include "absl/time/time.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/Twine.h"
@@ -378,7 +379,7 @@ class ProgramCfgPathAnalyzer {
   const propeller::ProgramCfg* program_cfg_;
   // Hot join basic blocks, stored as a map from function indexes to the set of
   // basic block indices.
-  absl::flat_hash_map<int, std::set<int>> hot_join_bbs_;
+  llvm::DenseMap<int, std::set<int>> hot_join_bbs_;
   // Paths remaining to be analyzed.
   std::deque<propeller::FlatBbHandleBranchPath> bb_branch_paths_;
   // Program path profile for all functions.

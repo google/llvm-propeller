@@ -19,9 +19,9 @@
 #include <utility>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "propeller/cfg.h"
@@ -43,7 +43,7 @@ std::vector<std::unique_ptr<CFGNode>> TestCfgBuilder::CreateNodesForCfg(
         /*hash=*/node_arg.hash,
         /*function_index=*/function_index);
     CHECK(nodes_by_function_and_bb_index_[node->function_index()]
-              .emplace(node->bb_index(), node.get())
+              .try_emplace(node->bb_index(), node.get())
               .second)
         << "Duplicate bb index: " << node->bb_index();
     nodes.push_back(std::move(node));
@@ -79,7 +79,7 @@ void TestCfgBuilder::CreateInterEdges(absl::Span<const InterEdgeArg> args) {
   }
 }
 
-absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>>
+llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>
 TestCfgBuilder::Build() && {
   for (const auto& cfg_arg : multi_cfg_arg_.cfg_args) {
     auto cfg = std::make_unique<ControlFlowGraph>(
@@ -88,9 +88,9 @@ TestCfgBuilder::Build() && {
         llvm::SmallVector<llvm::StringRef, 1>({cfg_arg.function_name}),
         CreateNodesForCfg(cfg_arg.function_index, cfg_arg.node_args));
     CreateIntraEdgesForCfg(*cfg, cfg_arg.edge_args);
-    CHECK(
-        cfgs_by_function_index_.emplace(cfg_arg.function_index, std::move(cfg))
-            .second)
+    CHECK(cfgs_by_function_index_
+              .try_emplace(cfg_arg.function_index, std::move(cfg))
+              .second)
         << "Duplicate function index: " << cfg_arg.function_index;
   }
   CreateInterEdges(multi_cfg_arg_.inter_edge_args);

@@ -19,8 +19,8 @@
 #include <string>
 #include <utility>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/status/statusor.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/Support/Allocator.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_testutil.h"
@@ -31,9 +31,8 @@ namespace propeller {
 // Represents a whole program cfg constructed from a test protobuf.
 class ProtoProgramCfg {
  public:
-  ProtoProgramCfg(
-      std::unique_ptr<llvm::BumpPtrAllocator> bump_ptr_allocator,
-      absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs)
+  ProtoProgramCfg(std::unique_ptr<llvm::BumpPtrAllocator> bump_ptr_allocator,
+                  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs)
       : program_cfg_(std::move(cfgs)),
         bump_ptr_allocator_(std::move(bump_ptr_allocator)) {}
 

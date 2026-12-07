@@ -17,15 +17,14 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <tuple>
 #include <utility>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Object/ELFTypes.h"
@@ -65,7 +64,7 @@ std::vector<std::unique_ptr<CFGNode>> CreateCfgNodes(
 absl::StatusOr<std::unique_ptr<ProgramCfg>> ProgramCfgBuilder::Build(
     const BranchAggregation& branch_aggregation, Addr2Cu* addr2cu) && {
   // Temporary map from Id -> CFGNode.
-  absl::flat_hash_map<InterCfgId, CFGNode*> node_map;
+  llvm::DenseMap<InterCfgId, CFGNode*> node_map;
   // Insert node mappings for initial CFGs.
   for (auto& [cfg_index, cfg] : cfgs_) {
     for (const std::unique_ptr<CFGNode>& node : cfg->nodes()) {
@@ -118,7 +117,7 @@ absl::StatusOr<std::unique_ptr<ProgramCfg>> ProgramCfgBuilder::Build(
             .str());
   }
 
-  absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs;
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs;
   for (auto& [cfg_index, cfg] : cfgs_) {
     ControlFlowGraph::NodeFrequencyStats cfg_stats =
         cfg->GetNodeFrequencyStats();
@@ -126,7 +125,7 @@ absl::StatusOr<std::unique_ptr<ProgramCfg>> ProgramCfgBuilder::Build(
     stats_->cfg_stats.hot_empty_basic_blocks += cfg_stats.n_hot_empty_blocks;
     if (cfg_stats.n_hot_landing_pads != 0)
       ++stats_->cfg_stats.cfgs_with_hot_landing_pads;
-    cfgs.emplace(cfg_index, std::move(cfg));
+    cfgs.try_emplace(cfg_index, std::move(cfg));
   }
   cfgs_.clear();
   return std::make_unique<ProgramCfg>(std::move(cfgs));
@@ -140,11 +139,9 @@ absl::StatusOr<std::unique_ptr<ProgramCfg>> ProgramCfgBuilder::Build(
 // 3. create edges and apply weights for the above path.
 void ProgramCfgBuilder::CreateFallthroughs(
     const BranchAggregation& branch_aggregation,
-    const absl::flat_hash_map<InterCfgId, CFGNode*>& tmp_node_map,
-    absl::flat_hash_map<std::pair<int, int>, int64_t>*
-        tmp_bb_fallthrough_counters,
-    absl::flat_hash_map<std::pair<InterCfgId, InterCfgId>, CFGEdge*>*
-        tmp_edge_map) {
+    const llvm::DenseMap<InterCfgId, CFGNode*>& tmp_node_map,
+    llvm::DenseMap<std::pair<int, int>, int64_t>* tmp_bb_fallthrough_counters,
+    llvm::DenseMap<std::pair<InterCfgId, InterCfgId>, CFGEdge*>* tmp_edge_map) {
   for (auto [fallthrough, cnt] : branch_aggregation.fallthrough_counters) {
     // A fallthrough from A to B implies a branch to A followed by a branch
     // from B. Therefore we respectively use BranchDirection::kTo and
@@ -178,9 +175,8 @@ void ProgramCfgBuilder::CreateFallthroughs(
 
 CFGEdge* ProgramCfgBuilder::InternalCreateEdge(
     int from_bb_index, int to_bb_index, int64_t weight, CFGEdgeKind edge_kind,
-    const absl::flat_hash_map<InterCfgId, CFGNode*>& tmp_node_map,
-    absl::flat_hash_map<std::pair<InterCfgId, InterCfgId>, CFGEdge*>*
-        tmp_edge_map) {
+    const llvm::DenseMap<InterCfgId, CFGNode*>& tmp_node_map,
+    llvm::DenseMap<std::pair<InterCfgId, InterCfgId>, CFGEdge*>* tmp_edge_map) {
   BbHandle from_bb = binary_address_mapper_->bb_handles().at(from_bb_index);
   BbHandle to_bb = binary_address_mapper_->bb_handles().at(to_bb_index);
   std::optional<FlatBbHandle> from_flat_bb_handle =
@@ -219,9 +215,7 @@ CFGEdge* ProgramCfgBuilder::InternalCreateEdge(
                ->CreateEdge(from_node, to_node, weight, edge_kind,
                             (from_cfg.section_name() != to_cfg.section_name()));
     ++stats_->cfg_stats.edges_created_by_kind[edge_kind];
-    tmp_edge_map->emplace(std::piecewise_construct,
-                          std::forward_as_tuple(from_bb_id, to_bb_id),
-                          std::forward_as_tuple(edge));
+    tmp_edge_map->try_emplace({from_bb_id, to_bb_id}, edge);
   }
   stats_->cfg_stats.total_edge_weight_by_kind[edge_kind] += weight;
   return edge;
@@ -233,14 +227,14 @@ CFGEdge* ProgramCfgBuilder::InternalCreateEdge(
 // to_node>, and finally create a CFGEdge for such CFGNode pair.
 absl::Status ProgramCfgBuilder::CreateEdges(
     const BranchAggregation& branch_aggregation,
-    const absl::flat_hash_map<InterCfgId, CFGNode*>& tmp_node_map) {
+    const llvm::DenseMap<InterCfgId, CFGNode*>& tmp_node_map) {
   // Temp map that records which CFGEdges are created, so we do not re-create
   // edges. Note this is necessary: although
   // "branch_counters_" have no duplicated <from_addr, to_addr> pairs, the
   // translated <from_bb, to_bb> may have duplicates.
-  absl::flat_hash_map<std::pair<InterCfgId, InterCfgId>, CFGEdge*> tmp_edge_map;
+  llvm::DenseMap<std::pair<InterCfgId, InterCfgId>, CFGEdge*> tmp_edge_map;
 
-  absl::flat_hash_map<std::pair<int, int>, int64_t> tmp_bb_fallthrough_counters;
+  llvm::DenseMap<std::pair<int, int>, int64_t> tmp_bb_fallthrough_counters;
 
   int64_t weight_on_dubious_edges = 0;
   int edges_recorded = 0;
