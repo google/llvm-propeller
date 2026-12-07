@@ -334,6 +334,9 @@ void CfgBuilder::ApplyIntraCfgChanges(
     }
   }
 
+  // Original edges from path predecessors which are rerouted to clones. These
+  // edges no longer exist after cloning and are removed below.
+  absl::flat_hash_set<const CFGEdge*> rerouted_path_pred_edges;
   for (int i = 0; i < cfg_changes_.size(); ++i) {
     int clone_path_index = clone_paths_.size() - cfg_changes_.size() + i;
     const CfgChangeFromPathCloning& cfg_change = cfg_changes_[i];
@@ -354,8 +357,17 @@ void CfgBuilder::ApplyIntraCfgChanges(
       // Find and decrement the weight of the original edge.
       CFGEdge* edge = find_original_edge(edge_reroute.src_bb_index,
                                          edge_reroute.sink_bb_index);
+      int64_t weight = edge_reroute.weight;
       if (edge != nullptr) {
         edge->DecrementWeight(edge_reroute.weight);
+        // After cloning, the path predecessor branches only to the clone of the
+        // first block in the path, so the original edge no longer exists. Move
+        // any residual weight (from samples outside the path profile) to the
+        // new edge and remove the original edge.
+        if (!edge_reroute.src_is_cloned && edge_reroute.sink_is_cloned) {
+          weight += edge->DecrementWeight(edge->weight());
+          rerouted_path_pred_edges.insert(edge);
+        }
       }
       CFGNode* to_src_node = edge_reroute.src_is_cloned
                                  ? clones[edge_reroute.src_bb_index]
@@ -364,10 +376,16 @@ void CfgBuilder::ApplyIntraCfgChanges(
                                   ? clones[edge_reroute.sink_bb_index]
                                   : &from_sink_node;
       // Create the edge to reroute the control flow to.
-      intra_edges.push_back(std::make_unique<CFGEdge>(
-          to_src_node, to_sink_node, edge_reroute.weight, edge_reroute.kind,
-          /*inter_section=*/false));
+      intra_edges.push_back(std::make_unique<CFGEdge>(to_src_node, to_sink_node,
+                                                      weight, edge_reroute.kind,
+                                                      /*inter_section=*/false));
     }
   }
+  intra_edges.erase(
+      std::remove_if(intra_edges.begin(), intra_edges.end(),
+                     [&](const std::unique_ptr<CFGEdge>& edge) {
+                       return rerouted_path_pred_edges.contains(edge.get());
+                     }),
+      intra_edges.end());
 }
 }  // namespace propeller

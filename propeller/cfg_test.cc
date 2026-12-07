@@ -50,14 +50,14 @@ TEST(LlvmPropellerCfg, CalculateNodeFreqsWithCallsAndReturns) {
   // calculated based on the call and return edges with highest frequencies.
   absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
-          {.cfg_args =
-               {{".section",
-                 0,
-                 "foo",
-                 {{0x1000, 0, 0x10}, {0x1010, 1, 0x7}, {0x1020, 2, 0xa}},
-                 {}},
-                {".section", 1, "bar", {{0x2000, 0, 0x20}}, {}},
-                {".section", 2, "baz", {{0x3000, 0, 0x10}}, {}}},
+          {.cfg_args = {
+               {".section",
+                0,
+                "foo",
+                {{0x1000, 0, 0x10}, {0x1010, 1, 0x7}, {0x1020, 2, 0xa}},
+                {}},
+               {".section", 1, "bar", {{0x2000, 0, 0x20}}, {}},
+               {".section", 2, "baz", {{0x3000, 0, 0x10}}, {}}},
            .inter_edge_args = {{0, 0, 1, 0, 10, CFGEdgeKind::kCall},
                                {1, 0, 0, 0, 8, CFGEdgeKind::kRet},
                                {0, 0, 2, 0, 7, CFGEdgeKind::kCall},
@@ -280,22 +280,22 @@ TEST(LlvmPropellerCfg, ClonesPreserveFunctionInfo) {
 TEST(LlvmPropellerCfg, GetNodeFrequencyStats) {
   absl::flat_hash_map<int, std::unique_ptr<ControlFlowGraph>> cfgs =
       TestCfgBuilder(
-          {.cfg_args =
-               {{".foo_section",
-                 0,
-                 "foo",
-                 {{0x1000, 0, 0x10, {.CanFallThrough = true}},
-                  {0x1010, 1, 0x7, {.CanFallThrough = true}},
-                  {0x1020, 2, 0x0, {.CanFallThrough = true}},
-                  {0x1020, 3, 0xa, {.IsEHPad = true, .CanFallThrough = true}},
-                  {0x102a,
-                   4,
-                   0x4,
-                   {.HasReturn = true, .CanFallThrough = false}}},
-                 {{0, 2, 10, CFGEdgeKind::kBranchOrFallthough},
-                  {2, 3, 95, CFGEdgeKind::kBranchOrFallthough},
-                  {3, 2, 100, CFGEdgeKind::kBranchOrFallthough},
-                  {3, 4, 10, CFGEdgeKind::kBranchOrFallthough}}}}})
+          {.cfg_args = {
+               {".foo_section",
+                0,
+                "foo",
+                {{0x1000, 0, 0x10, {.CanFallThrough = true}},
+                 {0x1010, 1, 0x7, {.CanFallThrough = true}},
+                 {0x1020, 2, 0x0, {.CanFallThrough = true}},
+                 {0x1020, 3, 0xa, {.IsEHPad = true, .CanFallThrough = true}},
+                 {0x102a,
+                  4,
+                  0x4,
+                  {.HasReturn = true, .CanFallThrough = false}}},
+                {{0, 2, 10, CFGEdgeKind::kBranchOrFallthough},
+                 {2, 3, 95, CFGEdgeKind::kBranchOrFallthough},
+                 {3, 2, 100, CFGEdgeKind::kBranchOrFallthough},
+                 {3, 4, 10, CFGEdgeKind::kBranchOrFallthough}}}}})
           .Build();
 
   ASSERT_THAT(cfgs, UnorderedElementsAre(Key(0)));
