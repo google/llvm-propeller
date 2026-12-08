@@ -315,7 +315,10 @@ CloneApplicatorStats ApplyClonings(
   // Clone the remaining CFGs (those without any clonings applied) into the
   // clone_cfgs_by_function_index map, so we can recreate the inter-function
   // edges.
-  for (const auto& [function_index, cfg] : program_cfg.cfgs_by_index()) {
+  llvm::DenseMap<int, const ControlFlowGraph*> cfgs_by_index =
+      program_cfg.cfgs_by_index();
+  clone_cfgs_by_function_index.reserve(cfgs_by_index.size());
+  for (const auto& [function_index, cfg] : cfgs_by_index) {
     auto [it, inserted] =
         clone_cfgs_by_function_index.try_emplace(function_index);
     if (inserted) it->second = CloneCfg(*cfg);

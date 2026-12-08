@@ -426,7 +426,10 @@ absl::StatusOr<BbAddrMapData> ReadBbAddrMap(
 llvm::DenseMap<uint64_t, FunctionSymbolInfo> GetSymbolInfoMap(
     const BinaryContent& binary_content) {
   auto symtab = ReadSymbolTable(binary_content);
-  llvm::DenseMap<uint64_t, FunctionSymbolInfo> symbol_info_map;
+  // Pre-size `symbol_info_map` to `symtab.size()` to avoid O(N^2) linear
+  // probing clustering when iterating `symtab` (hash-ordered) and inserting
+  // into another DenseMap with the same key type and deterministic hash.
+  llvm::DenseMap<uint64_t, FunctionSymbolInfo> symbol_info_map(symtab.size());
   for (const auto& [address, symbols] : symtab) {
     FunctionSymbolInfo symbol_info;
     for (const llvm::object::ELFSymbolRef sr : symbols) {

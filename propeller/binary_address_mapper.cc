@@ -148,7 +148,8 @@ std::vector<BbHandle> GetBbHandles(absl::Span<const BBAddrMap> bb_addr_map,
 llvm::DenseMap<int, FunctionSymbolInfo> GetSymbolInfoMapByFunctionIndex(
     llvm::DenseMap<uint64_t, FunctionSymbolInfo> symbol_info_map,
     absl::Span<const BBAddrMap> bb_addr_map) {
-  llvm::DenseMap<int, FunctionSymbolInfo> symbol_info_map_by_function_index;
+  llvm::DenseMap<int, FunctionSymbolInfo> symbol_info_map_by_function_index(
+      bb_addr_map.size());
   for (int function_index = 0; function_index != bb_addr_map.size();
        ++function_index) {
     auto iter =

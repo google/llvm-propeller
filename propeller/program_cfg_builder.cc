@@ -117,7 +117,9 @@ absl::StatusOr<std::unique_ptr<ProgramCfg>> ProgramCfgBuilder::Build(
             .str());
   }
 
-  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs;
+  // Pre-size to `cfgs_.size()` to avoid O(N^2) linear-probing clustering when
+  // inserting keys in DenseMap hash order.
+  llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> cfgs(cfgs_.size());
   for (auto& [cfg_index, cfg] : cfgs_) {
     ControlFlowGraph::NodeFrequencyStats cfg_stats =
         cfg->GetNodeFrequencyStats();

@@ -478,7 +478,9 @@ class CfgBuilder {
  public:
   explicit CfgBuilder(
       ABSL_ATTRIBUTE_LIFETIME_BOUND const ControlFlowGraph* absl_nonnull cfg)
-      : cfg_(cfg), clone_paths_(cfg->clone_paths()) {
+      : cfg_(cfg),
+        clone_paths_(cfg->clone_paths()),
+        current_clone_numbers_(cfg->clones_by_bb_index().size()) {
     for (const auto& node : cfg_->nodes()) {
       nodes_.push_back(node->Clone(node->clone_number(), nodes_.size()));
     }

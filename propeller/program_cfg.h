@@ -43,7 +43,7 @@ class ProgramCfg {
 
   // Builds and returns a map of cfgs keyed by their function indexes.
   llvm::DenseMap<int, const ControlFlowGraph*> cfgs_by_index() const {
-    llvm::DenseMap<int, const ControlFlowGraph*> result;
+    llvm::DenseMap<int, const ControlFlowGraph*> result(cfgs_.size());
     for (const auto& [function_index, cfg] : cfgs_) {
       result.try_emplace(function_index, cfg.get());
     }
@@ -53,7 +53,8 @@ class ProgramCfg {
   // Builds and returns a map of cfgs keyed by their function names.
   llvm::DenseMap<llvm::StringRef, const ControlFlowGraph*> cfgs_by_name()
       const {
-    llvm::DenseMap<llvm::StringRef, const ControlFlowGraph*> result;
+    llvm::DenseMap<llvm::StringRef, const ControlFlowGraph*> result(
+        cfgs_.size());
     for (const auto& [function_index, cfg] : cfgs_) {
       CHECK(result.try_emplace(cfg->GetPrimaryName(), cfg.get()).second)
           << " Duplicate function name: " << cfg->GetPrimaryName().str();
@@ -92,7 +93,7 @@ class ProgramCfg {
 
   llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>>
   release_cfgs_by_index() && {
-    llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> ret;
+    llvm::DenseMap<int, std::unique_ptr<ControlFlowGraph>> ret(cfgs_.size());
     for (auto& [function_index, cfg] : cfgs_) {
       ret.try_emplace(
           function_index,

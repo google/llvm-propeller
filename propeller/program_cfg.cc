@@ -55,7 +55,7 @@ int64_t ProgramCfg::GetNodeFrequencyThreshold(
     int node_index;
     int64_t frequency;
   };
-  llvm::DenseMap<int, std::vector<int64_t>> node_frequencies;
+  llvm::DenseMap<int, std::vector<int64_t>> node_frequencies(cfgs_.size());
   for (const auto& [function_index, cfg] : cfgs_) {
     node_frequencies.try_emplace(function_index, cfg->GetNodeFrequencies());
   }
@@ -87,7 +87,7 @@ int64_t ProgramCfg::GetNodeFrequencyThreshold(
 llvm::DenseMap<int, std::set<int>> ProgramCfg::GetHotJoinNodes(
     int64_t hot_node_frequency_threshold,
     int64_t hot_edge_frequency_threshold) const {
-  llvm::DenseMap<int, std::set<int>> hot_join_nodes;
+  llvm::DenseMap<int, std::set<int>> hot_join_nodes(cfgs_.size());
 
   for (const auto& [function_index, cfg] : cfgs_) {
     std::vector<int> hot_join_bbs = cfg->GetHotJoinNodes(
