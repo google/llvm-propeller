@@ -70,7 +70,7 @@ BBAddrMap::BBEntry::Metadata ConvertFromPb(
   return {.HasReturn = metadatapb.has_return(),
           .HasTailCall = metadatapb.has_tail_call(),
           .IsEHPad = metadatapb.is_landing_pad(),
-          .CanFallThrough = metadatapb.is_landing_pad()};
+          .CanFallThrough = metadatapb.can_fallthrough()};
 }
 
 std::unique_ptr<CFGNode> CreateNodeFromNodePb(int function_index,
