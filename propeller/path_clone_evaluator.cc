@@ -321,8 +321,13 @@ void PathTreeCloneEvaluator::EvaluateCloningsForSubtree(
   if (path_tree.parent() == nullptr)
     CHECK_EQ(path_length, 1) << "path_length must be 1 for root.";
   if (path_length > path_profile_options_.max_path_length()) return;
-  // Cloning within this subtree won't be profitable if there is only one
-  // possible path predecessor.
+  // Stop recursing when at most one path predecessor reaches this node.
+  // At the root, cloning cannot specialize a single predecessor. Deeper in the
+  // tree, all other predecessors have already diverged at an ancestor, so
+  // untangling is better done higher in this tree (plus separate path trees
+  // rooted at downstream joins) rather than duplicating intermediate blocks
+  // along a single-predecessor suffix, which adds code bloat and can cause
+  // longer paths to greedily lock out smaller decomposed clones.
   if (path_tree.path_pred_info().entries.size() < 2) return;
   bool has_indirect_branch =
       cfg_.nodes().at(path_tree.node_bb_index())->has_indirect_branch();
