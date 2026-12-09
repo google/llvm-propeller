@@ -23,8 +23,8 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/code_layout_scorer.h"
@@ -46,9 +46,11 @@ bool ShouldRebundle(const NodeChainAssembly& assembly,
              code_layout_params.chain_split_threshold();
 }
 
-std::pair<absl::flat_hash_map<int, int>, int> GetBaseOrdinalByFunctionIndex(
+std::pair<llvm::DenseMap<int, int>, int> GetBaseOrdinalByFunctionIndex(
     const std::vector<const ControlFlowGraph*>& cfgs) {
-  absl::flat_hash_map<int, int> base_index_by_function_index;
+  // Pre-size to `cfgs.size()` to avoid O(N^2) linear-probing clustering when
+  // `cfgs` is ordered by `ProgramCfg::cfgs_` (`DenseMap<int, ...>`).
+  llvm::DenseMap<int, int> base_index_by_function_index(cfgs.size());
   int node_index = 0;
   // TODO(rahmanl) : Limit the index range to hot nodes.
   for (const ControlFlowGraph* cfg : cfgs) {
@@ -76,8 +78,7 @@ class SingleCfgNodeToBundleMapper : public NodeToBundleMapper {
 class MultiCfgNodeToBundleMapper : public NodeToBundleMapper {
  public:
   explicit MultiCfgNodeToBundleMapper(
-      absl::flat_hash_map<int, int> base_index_by_function_index,
-      int ordinal_size)
+      llvm::DenseMap<int, int> base_index_by_function_index, int ordinal_size)
       : NodeToBundleMapper(ordinal_size),
         base_index_by_function_index_(std::move(base_index_by_function_index)) {
   }
@@ -91,7 +92,7 @@ class MultiCfgNodeToBundleMapper : public NodeToBundleMapper {
   // This map stores the base index for each function. The node indices of the
   // function with function_index I are within
   // [base_index_by_function_index_[I], base_index_by_function_index_[I+1]].
-  const absl::flat_hash_map<int, int> base_index_by_function_index_;
+  const llvm::DenseMap<int, int> base_index_by_function_index_;
 };
 }  // namespace
 
@@ -126,7 +127,11 @@ void NodeChain::MergeChainEdges(NodeChain& other,
   };
 
   // Move out-edges of the `other` `NodeChain` to out-edges of `*this`
-  // `NodeChain`.
+  // `NodeChain`. Reserve when `other` is larger to avoid O(N^2) linear-probing
+  // clustering when inserting keys in DenseMap hash order.
+  if (other.inter_chain_out_edges_.size() > inter_chain_out_edges_.size()) {
+    inter_chain_out_edges_.reserve(other.inter_chain_out_edges_.size());
+  }
   for (auto& [chain, edges] : other.inter_chain_out_edges_) {
     CHECK_NE(chain, &other)
         << "Intra-chain edges found within inter-chain edges.";
@@ -135,13 +140,16 @@ void NodeChain::MergeChainEdges(NodeChain& other,
   }
 
   // Move in-edges of the `other` `NodeChain` to in-edges of `*this` chain.
+  if (other.inter_chain_in_edges_.size() > inter_chain_in_edges_.size()) {
+    inter_chain_in_edges_.reserve(other.inter_chain_in_edges_.size());
+  }
   for (auto* chain : other.inter_chain_in_edges_) {
     CHECK_NE(chain, &other)
         << "Intra-chain edges found within inter-chain edges.";
     auto edges_to_other = chain->inter_chain_out_edges_.find(&other);
     CHECK(edges_to_other != chain->inter_chain_out_edges_.end());
     move_edges(std::move(edges_to_other->second), *chain, *this);
-    // We can't erase the iterator `edges_to_other` since absl::flat_hash_map
+    // We can't erase the iterator `edges_to_other` since llvm::DenseMap
     // doesn't provide iterator stability.
     chain->inter_chain_out_edges_.erase(&other);
   }

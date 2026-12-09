@@ -25,11 +25,10 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/status.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
@@ -58,7 +57,7 @@ void DumpCfgs(const PropellerProfile& profile,
     LOG(ERROR) << "Failed to get BbAddrMap for " << options.binary_name();
     return;
   }
-  absl::flat_hash_map<uint64_t, FunctionBbAddrMapPb*> addr_to_func_map;
+  llvm::DenseMap<uint64_t, FunctionBbAddrMapPb*> addr_to_func_map;
   for (auto& module_map : *bb_addr_map_pb.mutable_module_bb_addr_maps()) {
     for (auto& func_map : *module_map.mutable_function_bb_addr_maps()) {
       addr_to_func_map[func_map.function_address()] = &func_map;
@@ -117,7 +116,7 @@ void DumpCfgs(const PropellerProfile& profile,
               prefetch_target.callsite_index);
         }
       }
-      absl::flat_hash_map<uint32_t, BbEntryPb*> id_to_bb_entry_pb;
+      llvm::DenseMap<uint32_t, BbEntryPb*> id_to_bb_entry_pb;
       for (auto& bb_range : *func_map->mutable_bb_ranges()) {
         for (auto& bb_entry : *bb_range.mutable_bb_entries()) {
           id_to_bb_entry_pb[bb_entry.id()] = &bb_entry;
@@ -129,7 +128,7 @@ void DumpCfgs(const PropellerProfile& profile,
         bb_entry_it->second->set_post_link_frequency(node.CalculateFrequency());
 
         // Build a map for efficient lookup of existing edges.
-        absl::flat_hash_map<uint32_t, EdgePb*> dest_bb_id_to_edge_pb;
+        llvm::DenseMap<uint32_t, EdgePb*> dest_bb_id_to_edge_pb;
         for (auto& edge_pb : *bb_entry_it->second->mutable_edges()) {
           dest_bb_id_to_edge_pb[edge_pb.dest_bb_id()] = &edge_pb;
         }
@@ -281,7 +280,7 @@ absl::Status PropellerProfileWriter::Write(
     cc_profile_os << profile_encoding_.version_specifier << "\n";
   }
   cc_profile_os << "#Profiled binary build ID: " << profile.build_id << "\n";
-  absl::flat_hash_set<int> functions_with_layout;
+  llvm::DenseSet<int> functions_with_layout;
   // TODO(b/160339651): Remove this in favour of structured format in LLVM code.
   for (const auto& [section_name, section_profile_info] :
        profile.profile_infos_by_section_name) {

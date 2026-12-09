@@ -24,9 +24,9 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/functional/function_ref.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/cfg_id.h"
@@ -205,18 +205,18 @@ class NodeChain {
   const std::vector<std::unique_ptr<CFGNodeBundle>>& node_bundles() const {
     return node_bundles_;
   }
-  absl::flat_hash_map<NodeChain*, std::vector<const CFGEdge*>>&
+  llvm::DenseMap<NodeChain*, std::vector<const CFGEdge*>>&
   mutable_inter_chain_out_edges() {
     return inter_chain_out_edges_;
   }
-  absl::flat_hash_set<NodeChain*>& mutable_inter_chain_in_edges() {
+  llvm::DenseSet<NodeChain*>& mutable_inter_chain_in_edges() {
     return inter_chain_in_edges_;
   }
-  const absl::flat_hash_map<NodeChain*, std::vector<const CFGEdge*>>&
+  const llvm::DenseMap<NodeChain*, std::vector<const CFGEdge*>>&
   inter_chain_out_edges() const {
     return inter_chain_out_edges_;
   }
-  const absl::flat_hash_set<NodeChain*>& inter_chain_in_edges() const {
+  const llvm::DenseSet<NodeChain*>& inter_chain_in_edges() const {
     return inter_chain_in_edges_;
   }
 
@@ -325,11 +325,11 @@ class NodeChain {
   // which have have a sink node equal to one of the CFGNodes of the
   // corresponding map key. Note that intra-chain edges won't be
   // inserted in this map, i.e., this map cannot have "this" NodeChain as a key.
-  absl::flat_hash_map<NodeChain*, std::vector<const CFGEdge*>>
+  llvm::DenseMap<NodeChain*, std::vector<const CFGEdge*>>
       inter_chain_out_edges_;
 
   // Chains which have outgoing edges to `*this`.
-  absl::flat_hash_set<NodeChain*> inter_chain_in_edges_;
+  llvm::DenseSet<NodeChain*> inter_chain_in_edges_;
 };
 
 // Maps `CFGNode`s to their associated bundles during the chain building

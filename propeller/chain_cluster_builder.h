@@ -22,8 +22,8 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/functional/function_ref.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg_id.h"
 #include "propeller/cfg_node.h"
 #include "propeller/node_chain.h"
@@ -120,15 +120,13 @@ class ChainClusterBuilder {
 
  private:
   PropellerCodeLayoutParameters code_layout_params_;
-  const absl::flat_hash_map<const CFGNode*, const NodeChain*>
-      node_to_chain_map_;
+  const llvm::DenseMap<const CFGNode*, const NodeChain*> node_to_chain_map_;
 
   // All clusters currently in process.
-  absl::flat_hash_map<InterCfgId, std::unique_ptr<const ChainCluster>>
-      clusters_;
+  llvm::DenseMap<InterCfgId, std::unique_ptr<const ChainCluster>> clusters_;
 
   // This maps every chain to its containing cluster.
-  absl::flat_hash_map<const NodeChain*, ChainCluster*> chain_to_cluster_map_;
+  llvm::DenseMap<const NodeChain*, ChainCluster*> chain_to_cluster_map_;
 };
 
 }  // namespace propeller
