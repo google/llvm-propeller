@@ -60,8 +60,10 @@ using ::testing::ExplainMatchResult;
 using ::testing::Field;
 using ::testing::IsEmpty;
 using ::testing::Key;
+using ::testing::Not;
 using ::testing::Optional;
 using ::testing::Pair;
+using ::testing::Pointee;
 using ::testing::Property;
 using ::testing::UnorderedElementsAre;
 
@@ -449,7 +451,7 @@ TEST(PathCloneEvaluator, EvaluatesAndReturnsClonings) {
                       IsEmpty())),
               EvaluatedPathCloningIs(
                   PathCloningIs(6, 3, ElementsAre(3, 4, 5)),
-                  Optional(DoubleNear(1352.8, kEpsilon)),
+                  Optional(DoubleNear(1352.88, kEpsilon)),
                   CfgChangeIs(
                       3, ElementsAre(4, 5),
                       UnorderedElementsAre(
@@ -581,8 +583,9 @@ TEST(ApplyCloningsTest, ChangesIntraCfg) {
   ASSERT_NE(cfg, nullptr);
   CfgBuilder cfg_builder(cfg);
   cfg_builder.AddCfgChange(cfg_change);
+  std::unique_ptr<ControlFlowGraph> cloned_cfg = std::move(cfg_builder).Build();
   EXPECT_THAT(
-      *std::move(cfg_builder).Build(),
+      *cloned_cfg,
       CfgMatcher(
           CfgNodesMatcher(
               {NodeIntraIdIs(IntraCfgId{0, 0}), NodeIntraIdIs(IntraCfgId{1, 0}),
@@ -595,8 +598,6 @@ TEST(ApplyCloningsTest, ChangesIntraCfg) {
                          NodeIntraIdIs(IntraCfgId{1, 0}), 181, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{0, 0}),
                          NodeIntraIdIs(IntraCfgId{2, 0}), 660, _),
-               IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                         NodeIntraIdIs(IntraCfgId{3, 0}), 176, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 0}),
                          NodeIntraIdIs(IntraCfgId{1, 0}), 9, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{2, 0}),
@@ -610,13 +611,19 @@ TEST(ApplyCloningsTest, ChangesIntraCfg) {
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 0}),
                          NodeIntraIdIs(IntraCfgId{5, 0}), 124, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
-                         NodeIntraIdIs(IntraCfgId{3, 1}), 20, _),
+                         NodeIntraIdIs(IntraCfgId{3, 1}), 196, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
                          NodeIntraIdIs(IntraCfgId{4, 1}), 30, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{3, 1}),
                          NodeIntraIdIs(IntraCfgId{5, 0}), 40, _),
                IsCfgEdge(NodeIntraIdIs(IntraCfgId{4, 1}),
                          NodeIntraIdIs(IntraCfgId{5, 0}), 50, _)})));
+  // The path predecessor edge 1->3 is rerouted to the clone with all its weight
+  // (196) and no longer exists.
+  EXPECT_THAT(
+      cloned_cfg->intra_edges(),
+      Not(Contains(Pointee(IsCfgEdge(NodeIntraIdIs(IntraCfgId{1, 0}),
+                                     NodeIntraIdIs(IntraCfgId{3, 0}), _, _)))));
 }
 
 TEST(EvaluateOneCloning, RejectsNonProfitableCloning) {
