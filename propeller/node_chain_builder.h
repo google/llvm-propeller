@@ -23,8 +23,8 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg.h"
 #include "propeller/cfg_edge.h"
 #include "propeller/cfg_id.h"
@@ -112,7 +112,7 @@ class NodeChainAssemblyBalancedTreeQueue : public NodeChainAssemblyQueue {
   // `assemblies_` is deleted, its iterator in this map should also be removed
   // and vice versa. Other iterators will remain valid as this is guaranteed by
   // std::set.
-  absl::flat_hash_map<
+  llvm::DenseMap<
       NodeChainPair,
       std::set<NodeChainAssembly,
                NodeChainAssembly::NodeChainAssemblyComparator>::iterator>
@@ -144,7 +144,7 @@ class NodeChainAssemblyIterativeQueue : public NodeChainAssemblyQueue {
   }
 
  private:
-  absl::flat_hash_map<NodeChainPair, NodeChainAssembly> assemblies_;
+  llvm::DenseMap<NodeChainPair, NodeChainAssembly> assemblies_;
 };
 
 // TODO(b/159842094): Make NodeChainBuilder exception-block aware.
@@ -159,7 +159,7 @@ class NodeChainBuilder {
   static NodeChainBuilder CreateNodeChainBuilder(
       const PropellerCodeLayoutScorer& scorer,
       const std::vector<const ControlFlowGraph*>& cfgs,
-      const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>&
+      const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>&
           initial_chains,
       PropellerStats::CodeLayoutStats& stats);
 
@@ -175,8 +175,7 @@ class NodeChainBuilder {
   // testing only.
   const std::vector<const ControlFlowGraph*>& cfgs() const { return cfgs_; }
 
-  const absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>>& chains()
-      const {
+  const llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>>& chains() const {
     return chains_;
   }
 
@@ -220,7 +219,7 @@ class NodeChainBuilder {
   NodeChainBuilder(
       const PropellerCodeLayoutScorer& scorer,
       const std::vector<const ControlFlowGraph*>& cfgs,
-      absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>
+      llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>
           initial_chains,
       PropellerStats::CodeLayoutStats& stats,
       std::unique_ptr<NodeChainAssemblyQueue> node_chain_assemblies)
@@ -280,14 +279,14 @@ class NodeChainBuilder {
   // Initial node chains, specified as a map from every function index to the
   // vector of initial node chains for the corresponding CFG. Each node chain is
   // specified by a vector of intra_cfg_ids of its nodes.
-  const absl::flat_hash_map<int, std::vector<FunctionLayoutInfo::BbChain>>
+  const llvm::DenseMap<int, std::vector<FunctionLayoutInfo::BbChain>>
       initial_chains_;
 
   PropellerStats::CodeLayoutStats& stats_;
 
   // Constructed chains. This starts by having one chain for every CFGNode and
   // as chains keep merging together, defunct chains are removed from this.
-  absl::flat_hash_map<InterCfgId, std::unique_ptr<NodeChain>> chains_;
+  llvm::DenseMap<InterCfgId, std::unique_ptr<NodeChain>> chains_;
 
   // Assembly (merge) candidates. This maps every pair of chains to its
   // (non-zero) merge score.

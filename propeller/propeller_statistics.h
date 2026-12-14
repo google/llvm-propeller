@@ -20,7 +20,7 @@
 #include <utility>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg_edge_kind.h"
 #include "propeller/chain_merge_order.h"
 
@@ -36,7 +36,7 @@ struct PropellerStats {
     // Number of assemblies applied by NodeChainBuilder separated by
     // merge_order. These are the assemblies with which
     // NodeChainBuilder::MergeChains(assembly) has been called.
-    absl::flat_hash_map<ChainMergeOrder, int> n_assemblies_by_merge_order;
+    llvm::DenseMap<ChainMergeOrder, int> n_assemblies_by_merge_order;
     // Number of initial single-node chains.
     int n_single_node_chains = 0;
     // Number of initial multi-node chains.
@@ -115,8 +115,8 @@ struct PropellerStats {
     // Number of CFGs which have hot landing pads.
     int cfgs_with_hot_landing_pads = 0;
     uint64_t nodes_created = 0;
-    absl::flat_hash_map<CFGEdgeKind, int64_t> edges_created_by_kind;
-    absl::flat_hash_map<CFGEdgeKind, int64_t> total_edge_weight_by_kind;
+    llvm::DenseMap<CFGEdgeKind, int64_t> edges_created_by_kind;
+    llvm::DenseMap<CFGEdgeKind, int64_t> total_edge_weight_by_kind;
     int hot_basic_blocks = 0;
     int hot_empty_basic_blocks = 0;
 
