@@ -22,7 +22,6 @@
 
 #include "absl/base/attributes.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/status/status.h"
@@ -32,7 +31,6 @@
 #include "propeller/function_layout_info.h"
 #include "propeller/path_node.h"
 #include "propeller/path_profile_options.pb.h"
-#include "propeller/program_cfg.h"
 #include "propeller/propeller_options.pb.h"
 
 namespace propeller {
@@ -205,23 +203,12 @@ absl::StatusOr<EvaluatedPathCloning> EvaluateCloning(
     const FunctionPathProfile& function_path_profile
         ABSL_ATTRIBUTE_LIFETIME_BOUND);
 
-// Evaluates and returns all applicable and profitable clonings in
-// `program_path_profile` with `code_layout_params` and `path_profile_options`.
-// Returns these clonings in a map keyed by the function index of the associated
-// CFG.
-absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
-    const ProgramCfg* program_cfg,
-    const ProgramPathProfile* program_path_profile,
-    const PropellerCodeLayoutParameters& code_layout_params,
-    const PathProfileOptions& path_profile_options);
-
 // Evaluates all PathClonings in a path tree associated with a single CFG.
 // Example usage:
 //   std::vector<PathCloning> clonings;
 //   PathTreeCloneEvaluator(cfg,
 //                          optimal_layout_info,
-//                          path_profile_options,
-//                          code_layout_params).EvaluateCloningsForSubtree(
+//                          propeller_options).EvaluateCloningsForSubtree(
 //                                                path_tree,
 //                                                clonings);
 class PathTreeCloneEvaluator {
@@ -229,13 +216,13 @@ class PathTreeCloneEvaluator {
   // Does not take ownership of any of its arguments which should all point
   // to valid objects which will outlive the constructed object.
   PathTreeCloneEvaluator(
-      const ControlFlowGraph* absl_nonnull cfg,
-      const FunctionLayoutInfo* absl_nonnull optimal_layout_info,
-      const PathProfileOptions* absl_nonnull path_profile_options,
-      const PropellerCodeLayoutParameters* absl_nonnull code_layout_params)
+      const ControlFlowGraph* absl_nonnull cfg ABSL_ATTRIBUTE_LIFETIME_BOUND,
+      const FunctionLayoutInfo* absl_nonnull optimal_layout_info
+          ABSL_ATTRIBUTE_LIFETIME_BOUND,
+      const PropellerOptions* absl_nonnull propeller_options
+          ABSL_ATTRIBUTE_LIFETIME_BOUND)
       : cfg_(*cfg),
-        path_profile_options_(*path_profile_options),
-        code_layout_params_(*code_layout_params),
+        propeller_options_(*propeller_options),
         optimal_layout_info_(*optimal_layout_info) {}
 
   // Evaluates all clonings in `path_tree` and inserts the scored clonings in
@@ -268,8 +255,7 @@ class PathTreeCloneEvaluator {
 
  private:
   const ControlFlowGraph& cfg_;
-  const PathProfileOptions& path_profile_options_;
-  const PropellerCodeLayoutParameters& code_layout_params_;
+  const PropellerOptions& propeller_options_;
   const FunctionLayoutInfo& optimal_layout_info_;
 };
 }  // namespace propeller

@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
+#include "absl/base/nullability.h"
 #include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
@@ -231,14 +232,53 @@ void CreateInterFunctionEdges(
 }
 }  // namespace
 
-CloneApplicatorStats ApplyClonings(
-    const propeller::PropellerCodeLayoutParameters& code_layout_params,
-    const PathProfileOptions& path_profile_options,
+CloneApplicator::CloneApplicator(
+    const PropellerOptions& propeller_options,
+    const ProgramCfg* absl_nonnull program_cfg,
+    const ProgramPathProfile* absl_nonnull program_path_profile)
+    : propeller_options_(propeller_options),
+      program_cfg_(*program_cfg),
+      program_path_profile_(*program_path_profile) {
+  // Use a fast code layout parameter setting for evaluation of clonings by
+  // disabling chain splitting, call chain clustering, and inter-function
+  // reordering.
+  PropellerCodeLayoutParameters& code_layout_params =
+      *propeller_options_.mutable_code_layout_params();
+  code_layout_params.set_call_chain_clustering(false);
+  code_layout_params.set_inter_function_reordering(false);
+  code_layout_params.set_chain_split(false);
+}
+
+absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
+CloneApplicator::EvaluateAllClonings() const {
+  LOG(INFO) << "Evaluating clonings...";
+  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
+      cloning_scores_by_function_index;
+  for (const auto& [function_index, function_path_profile] :
+       program_path_profile_.path_profiles_by_function_index()) {
+    const ControlFlowGraph* cfg = program_cfg_.GetCfgByIndex(function_index);
+    CHECK_NE(cfg, nullptr);
+    FunctionLayoutInfo fast_response_original_optimal_layout_info =
+        CodeLayout(propeller_options_.code_layout_params(), {cfg},
+                   /*initial_chains=*/{})
+            .GenerateLayout()
+            .layouts_by_function_index.begin()
+            ->second;
+    auto& clonings = cloning_scores_by_function_index[function_index];
+    for (const auto& [root_bb_index, path_tree] :
+         function_path_profile.path_trees_by_root_bb_index()) {
+      PathTreeCloneEvaluator(cfg, &fast_response_original_optimal_layout_info,
+                             &propeller_options_)
+          .EvaluateCloningsForSubtree(*path_tree, /*path_length=*/1, {},
+                                      clonings, function_path_profile);
+    }
+  }
+  return cloning_scores_by_function_index;
+}
+
+CloneApplicatorStats CloneApplicator::ApplyClonings(
     absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
-        clonings_by_function_index,
-    const propeller::ProgramCfg& program_cfg,
-    const absl::flat_hash_map<int, FunctionPathProfile>&
-        path_profiles_by_function_index) {
+        clonings_by_function_index) const {
   double total_score_gain = 0;
 
   LOG(INFO) << "Applying clonings...";
@@ -260,14 +300,15 @@ CloneApplicatorStats ApplyClonings(
   for (auto& [function_index, clonings] : clonings_by_function_index_sorted) {
     absl::c_sort(clonings, std::greater<EvaluatedPathCloning>());
     const auto& function_path_profile =
-        path_profiles_by_function_index.at(function_index);
+        program_path_profile_.path_profiles_by_function_index().at(
+            function_index);
 
-    const ControlFlowGraph* cfg = program_cfg.GetCfgByIndex(function_index);
+    const ControlFlowGraph* cfg = program_cfg_.GetCfgByIndex(function_index);
     CfgBuilder cfg_builder(cfg);
     auto compute_optimal_layout_info = [&]() {
       std::unique_ptr<ControlFlowGraph> clone_cfg = cfg_builder.Clone().Build();
       SectionLayoutInfo code_layout_result =
-          CodeLayout(code_layout_params, {clone_cfg.get()},
+          CodeLayout(propeller_options_.code_layout_params(), {clone_cfg.get()},
                      /*initial_chains=*/{})
               .GenerateLayout();
       CHECK_EQ(code_layout_result.layouts_by_function_index.size(), 1);
@@ -292,13 +333,15 @@ CloneApplicatorStats ApplyClonings(
           optimal_layout_info = compute_optimal_layout_info();
         absl::StatusOr<EvaluatedPathCloning> evaluated_cloning =
             EvaluateCloning(cfg_builder.Clone(), cloning.path_cloning,
-                            code_layout_params, path_profile_options,
-                            path_profile_options.min_final_cloning_score(),
+                            propeller_options_.code_layout_params(),
+                            propeller_options_.path_profile_options(),
+                            propeller_options_.path_profile_options()
+                                .min_final_cloning_score(),
                             optimal_layout_info.value(), function_path_profile);
         if (!evaluated_cloning.ok()) continue;
         register_cloning(std::move(*std::move(evaluated_cloning)));
-      } else if (cloning.score <
-                 path_profile_options.min_final_cloning_score()) {
+      } else if (cloning.score < propeller_options_.path_profile_options()
+                                     .min_final_cloning_score()) {
         // We can skip the rest of the clonings since they will have lower
         // scores.
         break;
@@ -316,42 +359,24 @@ CloneApplicatorStats ApplyClonings(
   // clone_cfgs_by_function_index map, so we can recreate the inter-function
   // edges.
   llvm::DenseMap<int, const ControlFlowGraph*> cfgs_by_index =
-      program_cfg.cfgs_by_index();
+      program_cfg_.cfgs_by_index();
   clone_cfgs_by_function_index.reserve(cfgs_by_index.size());
   for (const auto& [function_index, cfg] : cfgs_by_index) {
     auto [it, inserted] =
         clone_cfgs_by_function_index.try_emplace(function_index);
     if (inserted) it->second = CloneCfg(*cfg);
   }
-  CreateInterFunctionEdges(program_cfg, cfg_changes_by_function_index,
+  CreateInterFunctionEdges(program_cfg_, cfg_changes_by_function_index,
                            clone_cfgs_by_function_index);
   return {
       .clone_cfgs_by_function_index = std::move(clone_cfgs_by_function_index),
       .total_score_gain = total_score_gain};
 }
 
-std::unique_ptr<propeller::ProgramCfg> ApplyClonings(
-    const propeller::PropellerCodeLayoutParameters& code_layout_params,
-    const PathProfileOptions& path_profile_options,
-    const ProgramPathProfile& program_path_profile,
-    std::unique_ptr<propeller::ProgramCfg> program_cfg,
-    propeller::PropellerStats::CloningStats& cloning_stats) {
-  // Use a fast code layout parameter setting for evaluation of clonings by
-  // disabling chain splitting.
-  PropellerCodeLayoutParameters fast_code_layout_params(code_layout_params);
-  fast_code_layout_params.set_call_chain_clustering(false);
-  fast_code_layout_params.set_inter_function_reordering(false);
-  fast_code_layout_params.set_chain_split(false);
-
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
-      clonings_by_function_index =
-          EvaluateAllClonings(program_cfg.get(), &program_path_profile,
-                              fast_code_layout_params, path_profile_options);
-
+std::unique_ptr<propeller::ProgramCfg> CloneApplicator::ApplyClonings(
+    propeller::PropellerStats::CloningStats& cloning_stats) const {
   CloneApplicatorStats clone_applicator_stats =
-      ApplyClonings(fast_code_layout_params, path_profile_options,
-                    std::move(clonings_by_function_index), *program_cfg,
-                    program_path_profile.path_profiles_by_function_index());
+      ApplyClonings(EvaluateAllClonings());
 
   cloning_stats.score_gain = clone_applicator_stats.total_score_gain;
 

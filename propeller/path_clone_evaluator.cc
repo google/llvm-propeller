@@ -23,7 +23,6 @@
 #include <vector>
 
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
@@ -40,7 +39,6 @@
 #include "propeller/function_layout_info.h"
 #include "propeller/path_node.h"
 #include "propeller/path_profile_options.pb.h"
-#include "propeller/program_cfg.h"
 #include "propeller/status_macros.h"  // Included for macros.
 
 namespace propeller {
@@ -320,7 +318,8 @@ void PathTreeCloneEvaluator::EvaluateCloningsForSubtree(
     const FunctionPathProfile& function_path_profile) {
   if (path_tree.parent() == nullptr)
     CHECK_EQ(path_length, 1) << "path_length must be 1 for root.";
-  if (path_length > path_profile_options_.max_path_length()) return;
+  if (path_length > propeller_options_.path_profile_options().max_path_length())
+    return;
   // Stop recursing when at most one path predecessor reaches this node.
   // At the root, cloning cannot specialize a single predecessor. Deeper in the
   // tree, all other predecessors have already diverged at an ancestor, so
@@ -332,8 +331,8 @@ void PathTreeCloneEvaluator::EvaluateCloningsForSubtree(
   bool has_indirect_branch =
       cfg_.nodes().at(path_tree.node_bb_index())->has_indirect_branch();
 
-  if (has_indirect_branch &&
-      !path_profile_options_.clone_indirect_branch_blocks()) {
+  if (has_indirect_branch && !propeller_options_.path_profile_options()
+                                  .clone_indirect_branch_blocks()) {
     return;
   }
 
@@ -385,7 +384,7 @@ void PathTreeCloneEvaluator::EvaluateCloningsForPath(
     if (path_preds_in_path.contains(pred_bb_index)) continue;
     if (!is_return_block &&
         path_node.GetTotalChildrenFreqForPathPred(pred_bb_index) <
-            path_profile_options_.min_flow_ratio() *
+            propeller_options_.path_profile_options().min_flow_ratio() *
                 path_pred_info_entry.freq) {
       continue;
     }
@@ -393,44 +392,13 @@ void PathTreeCloneEvaluator::EvaluateCloningsForPath(
                            .function_index = cfg_.function_index(),
                            .path_pred_bb_index = pred_bb_index};
     absl::StatusOr<EvaluatedPathCloning> evaluated_cloning = EvaluateCloning(
-        CfgBuilder(&cfg_), cloning, code_layout_params_, path_profile_options_,
-        path_profile_options_.min_initial_cloning_score(), optimal_layout_info_,
-        function_path_profile);
+        CfgBuilder(&cfg_), cloning, propeller_options_.code_layout_params(),
+        propeller_options_.path_profile_options(),
+        propeller_options_.path_profile_options().min_initial_cloning_score(),
+        optimal_layout_info_, function_path_profile);
     if (!evaluated_cloning.ok()) continue;
     clonings.push_back(std::move(*std::move(evaluated_cloning)));
   }
-}
-
-absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
-    const ProgramCfg* program_cfg,
-    const ProgramPathProfile* program_path_profile,
-    const PropellerCodeLayoutParameters& code_layout_params,
-    const PathProfileOptions& path_profile_options) {
-  CHECK(!code_layout_params.call_chain_clustering());
-  CHECK(!code_layout_params.inter_function_reordering());
-  LOG(INFO) << "Evaluating clonings...";
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
-      cloning_scores_by_function_index;
-  for (const auto& [function_index, function_path_profile] :
-       program_path_profile->path_profiles_by_function_index()) {
-    const ControlFlowGraph* cfg = program_cfg->GetCfgByIndex(function_index);
-    CHECK_NE(cfg, nullptr);
-    FunctionLayoutInfo fast_response_original_optimal_layout_info =
-        CodeLayout(code_layout_params, {cfg},
-                   /*initial_chains=*/{})
-            .GenerateLayout()
-            .layouts_by_function_index.begin()
-            ->second;
-    auto& clonings = cloning_scores_by_function_index[function_index];
-    for (const auto& [root_bb_index, path_tree] :
-         function_path_profile.path_trees_by_root_bb_index()) {
-      PathTreeCloneEvaluator(cfg, &fast_response_original_optimal_layout_info,
-                             &path_profile_options, &code_layout_params)
-          .EvaluateCloningsForSubtree(*path_tree, /*path_length=*/1, {},
-                                      clonings, function_path_profile);
-    }
-  }
-  return cloning_scores_by_function_index;
 }
 
 std::vector<FunctionLayoutInfo::BbChain> GetInitialChains(
