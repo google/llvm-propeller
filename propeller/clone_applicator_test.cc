@@ -16,6 +16,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "absl/container/flat_hash_map.h"
@@ -90,10 +91,10 @@ TEST_P(ApplyCloningsTest, TestCloningChangeOnCfgs) {
                           .function_index = path_arg.function_index,
                           .path_pred_bb_index = path_arg.pred_bb_index}});
   }
-  CloneApplicatorStats clone_applicator_stats = ApplyClonings(
-      test_case.propeller_options.code_layout_params(),
-      test_case.propeller_options.path_profile_options(), clonings,
-      *program_cfg, path_profile.path_profiles_by_function_index());
+  CloneApplicatorStats clone_applicator_stats =
+      CloneApplicator(test_case.propeller_options, program_cfg.get(),
+                      &path_profile)
+          .ApplyClonings(std::move(clonings));
 
   for (const auto& [function_index, cfg_matcher] :
        test_case.cfg_matcher_by_function_index) {

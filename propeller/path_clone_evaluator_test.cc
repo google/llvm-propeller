@@ -36,6 +36,7 @@
 #include "propeller/cfg_matchers.h"
 #include "propeller/cfg_node.h"
 #include "propeller/cfg_testutil.h"
+#include "propeller/clone_applicator.h"
 #include "propeller/code_layout.h"
 #include "propeller/function_layout_info.h"
 #include "propeller/function_layout_info_matchers.h"
@@ -370,13 +371,11 @@ TEST(PathCloneEvaluator, EvaluatesAndReturnsClonings) {
   ASSERT_THAT(path_profile.path_profiles_by_function_index(), Contains(Key(6)));
   const FunctionPathProfile& function_path_profile =
       path_profile.path_profiles_by_function_index().at(6);
-  PathProfileOptions path_profile_options;
-  PropellerCodeLayoutParameters code_layout_params;
-  code_layout_params.set_call_chain_clustering(false);
+  PropellerOptions options;
   absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
       evaluated_clonings =
-          EvaluateAllClonings(program_cfg.get(), &path_profile,
-                              code_layout_params, path_profile_options);
+          CloneApplicator(options, program_cfg.get(), &path_profile)
+              .EvaluateAllClonings();
   EXPECT_THAT(
       evaluated_clonings,
       UnorderedElementsAre(Pair(
@@ -475,14 +474,12 @@ TEST(PathCloneEvaluator, LimitsCloningPathLength) {
   std::unique_ptr<ProgramCfg> program_cfg =
       BuildFromCfgArg(GetDefaultProgramCfgArg());
   ProgramPathProfile path_profile(GetDefaultPathProfileArg());
-  PathProfileOptions path_profile_options;
-  PropellerCodeLayoutParameters code_layout_params;
-  code_layout_params.set_call_chain_clustering(false);
-  path_profile_options.set_max_path_length(1);
+  PropellerOptions options;
+  options.mutable_path_profile_options()->set_max_path_length(1);
   absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
       evaluated_clonings =
-          EvaluateAllClonings(program_cfg.get(), &path_profile,
-                              code_layout_params, path_profile_options);
+          CloneApplicator(options, program_cfg.get(), &path_profile)
+              .EvaluateAllClonings();
   EXPECT_THAT(evaluated_clonings,
               UnorderedElementsAre(
                   Pair(6, UnorderedElementsAre(EvaluatedPathCloningIs(

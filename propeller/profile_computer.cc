@@ -64,7 +64,7 @@
 
 namespace propeller {
 
-using ::propeller::ApplyClonings;
+using ::propeller::CloneApplicator;
 using ::propeller::ProgramPathProfile;
 
 namespace {
@@ -167,9 +167,9 @@ llvm::DenseMap<int, FunctionPrefetchInfo> GeneratePrefetchByFunctionIndex(
 absl::StatusOr<PropellerProfile> PropellerProfileComputer::ComputeProfile() && {
   CHECK_NE(program_cfg_, nullptr) << "ProgramCfg is not initialized.";
   if (program_path_profile_.has_value()) {
-    program_cfg_ = ApplyClonings(
-        options_.code_layout_params(), options_.path_profile_options(),
-        *program_path_profile_, std::move(program_cfg_), stats_.cloning_stats);
+    program_cfg_ =
+        CloneApplicator(options_, program_cfg_.get(), &*program_path_profile_)
+            .ApplyClonings(stats_.cloning_stats);
   }
 
   std::map<llvm::StringRef, SectionLayoutInfo> layout_info_by_section_name =
