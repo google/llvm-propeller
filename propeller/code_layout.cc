@@ -23,7 +23,6 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/functional/function_ref.h"
 #include "absl/types/span.h"
 #include "llvm/ADT/DenseMap.h"
@@ -59,9 +58,11 @@ std::map<llvm::StringRef, SectionLayoutInfo> GenerateLayoutBySection(
 // Returns the intra-procedural ext-tsp scores for the given CFGs given a
 // function for getting the address of each CFG node.
 // This is called by ComputeOrigLayoutScores and ComputeOptLayoutScores below.
-absl::flat_hash_map<int, CFGScore> CodeLayout::ComputeCfgScores(
+llvm::DenseMap<int, CFGScore> CodeLayout::ComputeCfgScores(
     absl::FunctionRef<uint64_t(const CFGNode*)> get_node_addr) {
-  absl::flat_hash_map<int, CFGScore> score_map;
+  // Pre-size to `cfgs_.size()` to avoid O(N^2) linear-probing clustering when
+  // `cfgs_` is ordered by `ProgramCfg::cfgs_` (`DenseMap<int, ...>`).
+  llvm::DenseMap<int, CFGScore> score_map(cfgs_.size());
   for (const ControlFlowGraph* cfg : cfgs_) {
     double intra_score = 0;
     for (const auto& edge : cfg->intra_edges()) {
@@ -82,28 +83,28 @@ absl::flat_hash_map<int, CFGScore> CodeLayout::ComputeCfgScores(
         inter_out_score += code_layout_scorer_.GetEdgeScore(*edge, distance);
       }
     }
-    score_map.emplace(cfg->function_index(),
-                      CFGScore({intra_score, inter_out_score}));
+    score_map.try_emplace(cfg->function_index(),
+                          CFGScore({intra_score, inter_out_score}));
   }
   return score_map;
 }
 
 // Returns the intra-procedural ext-tsp scores for the given CFGs under the
 // original layout.
-absl::flat_hash_map<int, CFGScore> CodeLayout::ComputeOrigLayoutScores() {
+llvm::DenseMap<int, CFGScore> CodeLayout::ComputeOrigLayoutScores() {
   return ComputeCfgScores([](const CFGNode* n) { return n->addr(); });
 }
 
 // Returns the intra-procedural ext-tsp scores for the given CFGs under the new
 // layout, which is described by the 'clusters' parameter.
-absl::flat_hash_map<int, CFGScore> CodeLayout::ComputeOptLayoutScores(
+llvm::DenseMap<int, CFGScore> CodeLayout::ComputeOptLayoutScores(
     absl::Span<const std::unique_ptr<const ChainCluster>> clusters) {
   // First compute the address of each basic block under the given layout.
   uint64_t layout_addr = 0;
-  absl::flat_hash_map<const CFGNode*, uint64_t> layout_address_map;
+  llvm::DenseMap<const CFGNode*, uint64_t> layout_address_map(clusters.size());
   for (auto& cluster : clusters) {
     cluster->VisitEachNodeRef([&](const CFGNode& node) {
-      layout_address_map.emplace(&node, layout_addr);
+      layout_address_map.try_emplace(&node, layout_addr);
       layout_addr += node.size();
     });
   }
@@ -140,8 +141,8 @@ SectionLayoutInfo CodeLayout::GenerateLayout() {
                           std::move(built_chains))
           .BuildClusters();
 
-  absl::flat_hash_map<int, CFGScore> orig_score_map = ComputeOrigLayoutScores();
-  absl::flat_hash_map<int, CFGScore> opt_score_map =
+  llvm::DenseMap<int, CFGScore> orig_score_map = ComputeOrigLayoutScores();
+  llvm::DenseMap<int, CFGScore> opt_score_map =
       ComputeOptLayoutScores(clusters);
 
   SectionLayoutInfo section_layout_info;
