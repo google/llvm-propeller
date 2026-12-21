@@ -335,7 +335,7 @@ void CfgBuilder::ApplyIntraCfgChanges(
 
   // Original edges from path predecessors which are rerouted to clones. These
   // edges no longer exist after cloning and are removed below.
-  absl::flat_hash_set<const CFGEdge*> rerouted_path_pred_edges;
+  llvm::SmallDenseSet<const CFGEdge*, 8> rerouted_path_pred_edges;
   for (int i = 0; i < cfg_changes_.size(); ++i) {
     int clone_path_index = clone_paths_.size() - cfg_changes_.size() + i;
     const CfgChangeFromPathCloning& cfg_change = cfg_changes_[i];

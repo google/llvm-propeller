@@ -18,9 +18,9 @@
 #include <string>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg_edge_kind.h"
 #include "propeller/cfg_id.h"
 #include "propeller/cfg_matchers.h"
@@ -62,7 +62,7 @@ struct ApplyCloningsTestCase {
   std::vector<PathCloningArg> path_args;
 
   // Matcher.
-  absl::flat_hash_map<int, CfgMatcher> cfg_matcher_by_function_index;
+  llvm::DenseMap<int, CfgMatcher> cfg_matcher_by_function_index;
 };
 
 using ApplyCloningsTest = testing::TestWithParam<ApplyCloningsTestCase>;
@@ -73,7 +73,7 @@ TEST_P(ApplyCloningsTest, TestCloningChangeOnCfgs) {
       BuildFromCfgArg(test_case.program_cfg_arg);
   ProgramPathProfile path_profile(test_case.path_profile_arg);
   // Synthesize clonings based on `path_args`.
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> clonings;
+  llvm::DenseMap<int, std::vector<EvaluatedPathCloning>> clonings;
   for (const auto& path_arg : test_case.path_args) {
     const PathNode* path_node = path_profile.path_profiles_by_function_index()
                                     .at(path_arg.function_index)

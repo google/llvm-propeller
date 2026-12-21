@@ -22,11 +22,11 @@
 
 #include "absl/base/attributes.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/Support/FormatVariadic.h"
 #include "propeller/cfg.h"
 #include "propeller/function_layout_info.h"
@@ -209,7 +209,7 @@ absl::StatusOr<EvaluatedPathCloning> EvaluateCloning(
 // `program_path_profile` with `code_layout_params` and `path_profile_options`.
 // Returns these clonings in a map keyed by the function index of the associated
 // CFG.
-absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
+llvm::DenseMap<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
     const ProgramCfg* program_cfg,
     const ProgramPathProfile* program_path_profile,
     const PropellerCodeLayoutParameters& code_layout_params,
@@ -249,7 +249,7 @@ class PathTreeCloneEvaluator {
   // of the corresponding function.
   void EvaluateCloningsForSubtree(
       const PathNode& path_tree, int path_length,
-      const absl::flat_hash_set<int>& path_preds_in_path,
+      const llvm::SmallDenseSet<int, 8>& path_preds_in_path,
       std::vector<EvaluatedPathCloning>& clonings,
       const FunctionPathProfile& function_path_profile);
 
@@ -262,7 +262,7 @@ class PathTreeCloneEvaluator {
   // `function_path_profile` is the path profile of the corresponding function.
   void EvaluateCloningsForPath(
       const PathNode& path_node,
-      const absl::flat_hash_set<int>& path_preds_in_path,
+      const llvm::SmallDenseSet<int, 8>& path_preds_in_path,
       std::vector<EvaluatedPathCloning>& clonings,
       const FunctionPathProfile& function_path_profile);
 
