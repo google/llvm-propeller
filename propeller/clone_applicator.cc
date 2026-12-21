@@ -24,7 +24,6 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/statusor.h"
@@ -234,10 +233,10 @@ void CreateInterFunctionEdges(
 CloneApplicatorStats ApplyClonings(
     const propeller::PropellerCodeLayoutParameters& code_layout_params,
     const PathProfileOptions& path_profile_options,
-    absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
+    llvm::DenseMap<int, std::vector<EvaluatedPathCloning>>
         clonings_by_function_index,
     const propeller::ProgramCfg& program_cfg,
-    const absl::flat_hash_map<int, FunctionPathProfile>&
+    const llvm::DenseMap<int, FunctionPathProfile>&
         path_profiles_by_function_index) {
   double total_score_gain = 0;
 
@@ -343,7 +342,7 @@ std::unique_ptr<propeller::ProgramCfg> ApplyClonings(
   fast_code_layout_params.set_inter_function_reordering(false);
   fast_code_layout_params.set_chain_split(false);
 
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
+  llvm::DenseMap<int, std::vector<EvaluatedPathCloning>>
       clonings_by_function_index =
           EvaluateAllClonings(program_cfg.get(), &program_path_profile,
                               fast_code_layout_params, path_profile_options);

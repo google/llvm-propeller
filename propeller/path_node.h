@@ -20,17 +20,16 @@
 #include <memory>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "absl/algorithm/container.h"
 #include "absl/base/attributes.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
-#include "absl/container/node_hash_map.h"
 #include "absl/log/check.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/Twine.h"
@@ -51,11 +50,11 @@ struct PathPredInfoEntry {
   // Frequencies of the calls from this path node, for one path predecessor
   // bock. Maps from the callsite (callee's function index and return block) to
   // its frequency.
-  absl::flat_hash_map<propeller::CallRetInfo, int64_t> call_freqs;
+  llvm::DenseMap<propeller::CallRetInfo, int64_t> call_freqs;
   // Frequencies of the returns from this path node, for one path
   // predecessor block. Maps from the `FlatBbHandle` of each block to the
   // frequency of returns into it.
-  absl::flat_hash_map<propeller::FlatBbHandle, int64_t> return_to_freqs;
+  llvm::DenseMap<propeller::FlatBbHandle, int64_t> return_to_freqs;
 
   // Implementation of the `AbslStringify` interface.
   template <typename Sink>
@@ -102,7 +101,7 @@ void AbslStringify(Sink& sink, const PathPredInfoEntry& e) {
 struct PathPredInfo {
   // Path predecessor information keyed by the flat bb index of the path
   // predecessor block.
-  absl::flat_hash_map<int, PathPredInfoEntry> entries;
+  llvm::SmallDenseMap<int, PathPredInfoEntry, 4> entries;
   // Path predecessor information for when the path predecessor is missing from
   // the profile.
   PathPredInfoEntry missing_pred_entry;
@@ -159,8 +158,8 @@ struct PathNodeArg {
   int node_bb_index = 0;
   PathPredInfo path_pred_info;
   // `PropellerzPathProfileConverter` needs pointer stability. So we use
-  // `absl::node_hash_map` instead of `absl::flat_hash_map`.
-  absl::node_hash_map<int, PathNodeArg> children_args;
+  // `std::unordered_map` instead of `llvm::DenseMap`.
+  std::unordered_map<int, PathNodeArg> children_args;
 };
 
 // Argument for constructing a path profile for a function. Used by
@@ -168,8 +167,8 @@ struct PathNodeArg {
 struct FunctionPathProfileArg {
   int function_index = 0;
   // `PropellerzPathProfileConverter` needs pointer stability. So we use
-  // `absl::node_hash_map` instead of `absl::flat_hash_map`.
-  absl::node_hash_map<int, PathNodeArg> path_node_args;
+  // `std::unordered_map` instead of `llvm::DenseMap`.
+  std::unordered_map<int, PathNodeArg> path_node_args;
 
   PathNodeArg& GetOrInsertPathTree(int bb_index) {
     return path_node_args
@@ -179,16 +178,12 @@ struct FunctionPathProfileArg {
 };
 
 struct ProgramPathProfileArg {
-  absl::flat_hash_map<int, FunctionPathProfileArg> function_path_profile_args;
+  llvm::DenseMap<int, FunctionPathProfileArg> function_path_profile_args;
   FunctionPathProfileArg& GetProfileForFunctionIndex(int function_index) {
     return function_path_profile_args
-        .lazy_emplace(
-            function_index,
-            [function_index](const auto& ctor) {
-              ctor(function_index,
-                   FunctionPathProfileArg{.function_index = function_index});
-            })
-        ->second;
+        .try_emplace(function_index,
+                     FunctionPathProfileArg{.function_index = function_index})
+        .first->second;
   }
 };
 
@@ -220,9 +215,10 @@ class PathNode {
         path_pred_info_(std::move(arg.path_pred_info)),
         parent_(parent),
         path_length_(parent == nullptr ? 2 : parent->path_length() + 1) {
+    children_.reserve(arg.children_args.size());
     for (const auto& [child_bb_index, child_arg] : arg.children_args) {
       auto child = std::make_unique<PathNode>(child_arg, this);
-      children_.emplace(child->node_bb_index_, std::move(child));
+      children_.try_emplace(child->node_bb_index_, std::move(child));
     }
   }
 
@@ -239,7 +235,8 @@ class PathNode {
 
   PathPredInfo& mutable_path_pred_info() { return path_pred_info_; }
 
-  const absl::flat_hash_map<int, std::unique_ptr<PathNode>>& children() const {
+  const llvm::SmallDenseMap<int, std::unique_ptr<PathNode>, 4>& children()
+      const {
     return children_;
   }
 
@@ -248,7 +245,7 @@ class PathNode {
     return parent_ == nullptr ? this : parent_->root();
   }
 
-  absl::flat_hash_map<int, std::unique_ptr<PathNode>>& mutable_children() {
+  llvm::SmallDenseMap<int, std::unique_ptr<PathNode>, 4>& mutable_children() {
     return children_;
   }
 
@@ -309,7 +306,7 @@ class PathNode {
   // index of each path predecessor block.
   PathPredInfo path_pred_info_;
   // Children of this path node.
-  absl::flat_hash_map<int, std::unique_ptr<PathNode>> children_ = {};
+  llvm::SmallDenseMap<int, std::unique_ptr<PathNode>, 4> children_ = {};
   // Parent path node of this tree (`nullptr` for root).
   const PathNode* parent_ = nullptr;
   // Length (number of basic blocks) of the paths represented by this path node
@@ -418,7 +415,7 @@ class FunctionPathProfile {
       : function_index_(arg.function_index) {
     path_trees_by_root_bb_index_.reserve(arg.path_node_args.size());
     for (const auto& [bb_index, path_node_arg] : arg.path_node_args) {
-      path_trees_by_root_bb_index_.emplace(
+      path_trees_by_root_bb_index_.try_emplace(
           path_node_arg.node_bb_index,
           std::make_unique<PathNode>(path_node_arg, /*parent=*/nullptr));
     }
@@ -434,7 +431,7 @@ class FunctionPathProfile {
   int function_index() const { return function_index_; }
 
   // Returns the path trees keyed by the bb_index of their root.
-  const absl::flat_hash_map<int, std::unique_ptr<PathNode>>&
+  const llvm::SmallDenseMap<int, std::unique_ptr<PathNode>, 4>&
   path_trees_by_root_bb_index() const {
     return path_trees_by_root_bb_index_;
   }
@@ -464,7 +461,7 @@ class FunctionPathProfile {
   // Index of the function.
   int function_index_;
   // Path trees for this function keyed by the bb_index of their root.
-  absl::flat_hash_map<int, std::unique_ptr<PathNode>>
+  llvm::SmallDenseMap<int, std::unique_ptr<PathNode>, 4>
       path_trees_by_root_bb_index_;
 };
 
@@ -487,7 +484,9 @@ void AbslStringify(Sink& sink, const FunctionPathProfile& profile) {
 class ProgramPathProfile {
  public:
   ProgramPathProfile() = default;
-  explicit ProgramPathProfile(const ProgramPathProfileArg& arg) {
+  explicit ProgramPathProfile(const ProgramPathProfileArg& arg)
+      : path_profiles_by_function_index_(
+            arg.function_path_profile_args.size()) {
     for (const auto& [function_index, function_arg] :
          arg.function_path_profile_args)
       path_profiles_by_function_index_.try_emplace(function_index,
@@ -502,21 +501,20 @@ class ProgramPathProfile {
   ProgramPathProfile& operator=(ProgramPathProfile&&) = default;
 
   // Returns the function path profiles keyed by their function index.
-  const absl::flat_hash_map<int, FunctionPathProfile>&
+  const llvm::DenseMap<int, FunctionPathProfile>&
   path_profiles_by_function_index() const {
     return path_profiles_by_function_index_;
   }
 
   FunctionPathProfile& GetProfileForFunctionIndex(int function_index) {
     return path_profiles_by_function_index_
-        .emplace(function_index, function_index)
+        .try_emplace(function_index, function_index)
         .first->second;
   }
 
  private:
   // Function path profiles keyed by their function index.
-  absl::flat_hash_map<int, FunctionPathProfile>
-      path_profiles_by_function_index_;
+  llvm::DenseMap<int, FunctionPathProfile> path_profiles_by_function_index_;
 };
 }  // namespace propeller
 #endif  // PROPELLER_PATH_NODE_H_
