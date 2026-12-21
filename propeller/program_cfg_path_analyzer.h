@@ -25,11 +25,10 @@
 #include "absl/algorithm/container.h"
 #include "absl/base/attributes.h"
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/time/time.h"
 #include "absl/types/span.h"
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/Twine.h"
@@ -102,7 +101,7 @@ class PathProbe {
 
   propeller::PathNode* path_node() const { return base_path_probe_.path_node; }
   int pred_node_bb_index() const { return base_path_probe_.pred_node_bb_index; }
-  const absl::flat_hash_set<int>& nodes_in_path() const {
+  const llvm::SmallDenseSet<int, 8>& nodes_in_path() const {
     return nodes_in_path_;
   }
   const BasePathProbe& base_path_probe() const { return base_path_probe_; }
@@ -124,7 +123,7 @@ class PathProbe {
  private:
   BasePathProbe base_path_probe_;
   // All node indexes in the path from the predecessor block to `path_node_`.
-  absl::flat_hash_set<int> nodes_in_path_;
+  llvm::SmallDenseSet<int, 8> nodes_in_path_;
 };
 
 // This struct represents the path probes encountered for a single block at a
@@ -375,7 +374,7 @@ class ProgramCfgPathAnalyzer {
   const propeller::PathProfileOptions* path_profile_options_;
   // CFGNode and CFGEdge frequency threshold to be considered hot.
   int64_t hot_threshold_;
-  absl::flat_hash_map<int, FunctionPathInfo> all_function_path_info_;
+  llvm::DenseMap<int, FunctionPathInfo> all_function_path_info_;
   const propeller::ProgramCfg* program_cfg_;
   // Hot join basic blocks, stored as a map from function indexes to the set of
   // basic block indices.

@@ -17,8 +17,8 @@
 
 #include <memory>
 
-#include "absl/container/flat_hash_map.h"
 #include "gmock/gmock.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/Twine.h"
 #include "propeller/bb_handle.h"
 #include "propeller/path_node.h"
@@ -38,7 +38,7 @@ using ::testing::UnorderedElementsAre;
 MATCHER_P2(PathPredInfoIs, entries_matcher, missing_pred_entry_matcher,
            (llvm::Twine(" is a path predecessor info that ") +
             (negation ? " doesn't have" : " has") + " entries that " +
-            DescribeMatcher<absl::flat_hash_map<int, PathPredInfoEntry>>(
+            DescribeMatcher<llvm::SmallDenseMap<int, PathPredInfoEntry, 4>>(
                 entries_matcher, negation) +
             (negation ? " or doesn't have" : " and has") +
             " missing predecessor entry that " +
@@ -60,11 +60,11 @@ MATCHER_P4(PathPredInfoEntryIs, frequency_matcher, cache_pressure_matcher,
             DescribeMatcher<double>(cache_pressure_matcher, negation) +
             (negation ? " or doesn't have" : " and has") +
             " call frequencies that " +
-            DescribeMatcher<absl::flat_hash_map<propeller::CallRetInfo, int>>(
+            DescribeMatcher<llvm::DenseMap<propeller::CallRetInfo, int>>(
                 call_freqs_matcher, negation) +
             (negation ? " or doesn't have" : " and has") +
             " return to frequencies that " +
-            DescribeMatcher<absl::flat_hash_map<propeller::FlatBbHandle, int>>(
+            DescribeMatcher<llvm::DenseMap<propeller::FlatBbHandle, int>>(
                 return_to_freqs_matcher, negation))
                .str()) {
   return ExplainMatchResult(frequency_matcher, arg.freq, result_listener) &&
@@ -81,24 +81,24 @@ inline auto PathPredInfoEntryIsEmpty() {
                              testing::IsEmpty());
 }
 
-MATCHER_P4(PathNodeIs, node_bb_index_matcher, path_length_matcher,
-           path_pred_info_matcher, children_matcher,
-           (llvm::Twine("is a path node that") +
-            (negation ? " doesn't have" : " has") + " bb_index that " +
-            DescribeMatcher<int>(node_bb_index_matcher, negation) +
-            (negation ? " or doesn't have" : " and has") +
-            " path length that " +
-            DescribeMatcher<int>(path_length_matcher, negation) +
-            (negation ? " or doesn't have" : " and has") +
-            " path predecessor info that " +
-            DescribeMatcher<PathPredInfo>(path_pred_info_matcher, negation) +
-            (negation ? " or doesn't have" : " and has") + " branches that " +
-            DescribeMatcher<
-                absl::flat_hash_map<int, std::unique_ptr<propeller::PathNode>>>(
-                children_matcher, negation) +
-            (negation ? " or doesn't have" : " and has") +
-            " children whose parent points to this node")
-               .str()) {
+MATCHER_P4(
+    PathNodeIs, node_bb_index_matcher, path_length_matcher,
+    path_pred_info_matcher, children_matcher,
+    (llvm::Twine("is a path node that") +
+     (negation ? " doesn't have" : " has") + " bb_index that " +
+     DescribeMatcher<int>(node_bb_index_matcher, negation) +
+     (negation ? " or doesn't have" : " and has") + " path length that " +
+     DescribeMatcher<int>(path_length_matcher, negation) +
+     (negation ? " or doesn't have" : " and has") +
+     " path predecessor info that " +
+     DescribeMatcher<PathPredInfo>(path_pred_info_matcher, negation) +
+     (negation ? " or doesn't have" : " and has") + " branches that " +
+     DescribeMatcher<
+         llvm::SmallDenseMap<int, std::unique_ptr<propeller::PathNode>, 4>>(
+         children_matcher, negation) +
+     (negation ? " or doesn't have" : " and has") +
+     " children whose parent points to this node")
+        .str()) {
   return ExplainMatchResult(node_bb_index_matcher, arg->node_bb_index(),
                             result_listener) &&
          ExplainMatchResult(path_length_matcher, arg->path_length(),
@@ -115,17 +115,17 @@ MATCHER_P4(PathNodeIs, node_bb_index_matcher, path_length_matcher,
              arg->children(), result_listener);
 }
 
-MATCHER_P2(FunctionPathProfileIs, function_index_matcher,
-           path_trees_by_root_bb_index_matcher,
-           (llvm::Twine("is a function path profile that") +
-            (negation ? " doesn't have" : " has") + " function index that " +
-            DescribeMatcher<int>(function_index_matcher, negation) +
-            (negation ? " or doesn't have" : " and has") +
-            " path length that " +
-            DescribeMatcher<
-                absl::flat_hash_map<int, std::unique_ptr<propeller::PathNode>>>(
-                path_trees_by_root_bb_index_matcher, negation))
-               .str()) {
+MATCHER_P2(
+    FunctionPathProfileIs, function_index_matcher,
+    path_trees_by_root_bb_index_matcher,
+    (llvm::Twine("is a function path profile that") +
+     (negation ? " doesn't have" : " has") + " function index that " +
+     DescribeMatcher<int>(function_index_matcher, negation) +
+     (negation ? " or doesn't have" : " and has") + " path length that " +
+     DescribeMatcher<
+         llvm::SmallDenseMap<int, std::unique_ptr<propeller::PathNode>, 4>>(
+         path_trees_by_root_bb_index_matcher, negation))
+        .str()) {
   return ExplainMatchResult(function_index_matcher, arg.function_index(),
                             result_listener) &&
          ExplainMatchResult(path_trees_by_root_bb_index_matcher,

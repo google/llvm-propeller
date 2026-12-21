@@ -246,6 +246,17 @@ struct DenseMapInfo<propeller::BbHandle> {
     return lhs == rhs;
   }
 };
+
+template <>
+struct DenseMapInfo<propeller::CallRetInfo> {
+  static unsigned getHashValue(const propeller::CallRetInfo& val) {
+    return static_cast<unsigned>(hash_value(val));
+  }
+  static bool isEqual(const propeller::CallRetInfo& lhs,
+                      const propeller::CallRetInfo& rhs) {
+    return lhs == rhs;
+  }
+};
 }  // namespace llvm
 
 #endif  // PROPELLER_BB_HANDLE_H_

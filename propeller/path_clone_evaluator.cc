@@ -23,12 +23,12 @@
 #include <vector>
 
 #include "absl/base/nullability.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/Support/Format.h"
 #include "llvm/Support/raw_ostream.h"
 #include "propeller/bb_handle.h"
@@ -315,7 +315,7 @@ absl::StatusOr<EvaluatedPathCloning> EvaluateCloning(
 
 void PathTreeCloneEvaluator::EvaluateCloningsForSubtree(
     const PathNode& path_tree, int path_length,
-    const absl::flat_hash_set<int>& path_preds_in_path,
+    const llvm::SmallDenseSet<int, 8>& path_preds_in_path,
     std::vector<EvaluatedPathCloning>& clonings,
     const FunctionPathProfile& function_path_profile) {
   if (path_tree.parent() == nullptr)
@@ -337,12 +337,12 @@ void PathTreeCloneEvaluator::EvaluateCloningsForSubtree(
     return;
   }
 
-  std::optional<absl::flat_hash_set<int>> updated_path_preds_in_path;
+  std::optional<llvm::SmallDenseSet<int, 8>> updated_path_preds_in_path;
   if (path_tree.path_pred_info().entries.contains(path_tree.node_bb_index())) {
     updated_path_preds_in_path = path_preds_in_path;
     updated_path_preds_in_path->insert(path_tree.node_bb_index());
   }
-  const absl::flat_hash_set<int>& new_path_preds_in_path =
+  const llvm::SmallDenseSet<int, 8>& new_path_preds_in_path =
       updated_path_preds_in_path.value_or(path_preds_in_path);
   // Skip evaluating the rest of the subtree if all possible path predecessors
   // are in the path.
@@ -367,7 +367,7 @@ void PathTreeCloneEvaluator::EvaluateCloningsForSubtree(
 
 void PathTreeCloneEvaluator::EvaluateCloningsForPath(
     const PathNode& path_node,
-    const absl::flat_hash_set<int>& path_preds_in_path,
+    const llvm::SmallDenseSet<int, 8>& path_preds_in_path,
     std::vector<EvaluatedPathCloning>& clonings,
     const FunctionPathProfile& function_path_profile) {
   bool is_return_block =
@@ -401,7 +401,7 @@ void PathTreeCloneEvaluator::EvaluateCloningsForPath(
   }
 }
 
-absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
+llvm::DenseMap<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
     const ProgramCfg* program_cfg,
     const ProgramPathProfile* program_path_profile,
     const PropellerCodeLayoutParameters& code_layout_params,
@@ -409,8 +409,9 @@ absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
   CHECK(!code_layout_params.call_chain_clustering());
   CHECK(!code_layout_params.inter_function_reordering());
   LOG(INFO) << "Evaluating clonings...";
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
-      cloning_scores_by_function_index;
+  llvm::DenseMap<int, std::vector<EvaluatedPathCloning>>
+      cloning_scores_by_function_index(
+          program_path_profile->path_profiles_by_function_index().size());
   for (const auto& [function_index, function_path_profile] :
        program_path_profile->path_profiles_by_function_index()) {
     const ControlFlowGraph* cfg = program_cfg->GetCfgByIndex(function_index);
@@ -436,7 +437,7 @@ absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>> EvaluateAllClonings(
 std::vector<FunctionLayoutInfo::BbChain> GetInitialChains(
     const ControlFlowGraph& cfg, const FunctionLayoutInfo& layout_info,
     const CfgChangeFromPathCloning& cfg_change) {
-  absl::flat_hash_set<int> bb_indices;
+  llvm::SmallDenseSet<int, 8> bb_indices;
   for (const auto& intra_edge_reroute : cfg_change.intra_edge_reroutes) {
     bb_indices.insert(intra_edge_reroute.src_bb_index);
     bb_indices.insert(intra_edge_reroute.sink_bb_index);

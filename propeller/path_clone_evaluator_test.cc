@@ -16,12 +16,10 @@
 
 #include <memory>
 #include <optional>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
-#include "absl/container/node_hash_map.h"
 #include "absl/status/status.h"
 #include "absl/status/status_matchers.h"
 #include "absl/types/span.h"
@@ -159,8 +157,8 @@ MATCHER_P5(
      (negation ? " or doesn't have" : " and has") + " path_to_clone that " +
      DescribeMatcher<const std::vector<int>&>(path_to_clone_matcher, negation) +
      (negation ? " or doesn't have" : " and has") + " paths_to_drop that " +
-     DescribeMatcher<const absl::flat_hash_set<const PathNode*>&>(
-         paths_to_drop_matcher, negation) +
+     DescribeMatcher<const std::vector<const PathNode*>&>(paths_to_drop_matcher,
+                                                          negation) +
      (negation ? " or doesn't have" : " and has") +
      " intra_edge_reroutes that " +
      DescribeMatcher<
@@ -185,9 +183,9 @@ MATCHER_P5(
 }
 
 // Returns a map from bb_index to PathNodeArg from `args`.
-absl::node_hash_map<int, PathNodeArg> GetMapByIndex(
+std::unordered_map<int, PathNodeArg> GetMapByIndex(
     absl::Span<const PathNodeArg> args) {
-  absl::node_hash_map<int, PathNodeArg> result;
+  std::unordered_map<int, PathNodeArg> result;
   for (const auto& arg : args) {
     result[arg.node_bb_index] = arg;
   }
@@ -195,9 +193,9 @@ absl::node_hash_map<int, PathNodeArg> GetMapByIndex(
 }
 
 // Returns a map from function_index to FunctionPathProfileArg from `args`.
-absl::flat_hash_map<int, FunctionPathProfileArg> GetMapByIndex(
+llvm::DenseMap<int, FunctionPathProfileArg> GetMapByIndex(
     absl::Span<const FunctionPathProfileArg> args) {
-  absl::flat_hash_map<int, FunctionPathProfileArg> result;
+  llvm::DenseMap<int, FunctionPathProfileArg> result(args.size());
   for (const auto& arg : args) {
     result[arg.function_index] = arg;
   }
@@ -373,10 +371,9 @@ TEST(PathCloneEvaluator, EvaluatesAndReturnsClonings) {
   PathProfileOptions path_profile_options;
   PropellerCodeLayoutParameters code_layout_params;
   code_layout_params.set_call_chain_clustering(false);
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
-      evaluated_clonings =
-          EvaluateAllClonings(program_cfg.get(), &path_profile,
-                              code_layout_params, path_profile_options);
+  llvm::DenseMap<int, std::vector<EvaluatedPathCloning>> evaluated_clonings =
+      EvaluateAllClonings(program_cfg.get(), &path_profile, code_layout_params,
+                          path_profile_options);
   EXPECT_THAT(
       evaluated_clonings,
       UnorderedElementsAre(Pair(
@@ -479,10 +476,9 @@ TEST(PathCloneEvaluator, LimitsCloningPathLength) {
   PropellerCodeLayoutParameters code_layout_params;
   code_layout_params.set_call_chain_clustering(false);
   path_profile_options.set_max_path_length(1);
-  absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
-      evaluated_clonings =
-          EvaluateAllClonings(program_cfg.get(), &path_profile,
-                              code_layout_params, path_profile_options);
+  llvm::DenseMap<int, std::vector<EvaluatedPathCloning>> evaluated_clonings =
+      EvaluateAllClonings(program_cfg.get(), &path_profile, code_layout_params,
+                          path_profile_options);
   EXPECT_THAT(evaluated_clonings,
               UnorderedElementsAre(
                   Pair(6, UnorderedElementsAre(EvaluatedPathCloningIs(
