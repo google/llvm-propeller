@@ -22,7 +22,6 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/status/status.h"
@@ -58,20 +57,18 @@ absl::StatusOr<std::optional<ProfileType>> GetBranchProfileType(
     const PropellerOptions& opts) {
   if (opts.input_profiles().empty()) return std::nullopt;
 
-  absl::flat_hash_set<ProfileType> profile_types;
-  absl::c_transform(
-      opts.input_profiles(), std::inserter(profile_types, profile_types.end()),
-      [](const InputProfile& profile) {
-        if (profile.type() == ProfileType::PROFILE_TYPE_UNSPECIFIED)
-          return ProfileType::PERF_LBR;
-        return profile.type();
-      });
-
-  if (profile_types.size() > 1) {
-    return absl::InvalidArgumentError("heterogeneous profile types");
+  auto normalize_type = [](const InputProfile& profile) {
+    return profile.type() == ProfileType::PROFILE_TYPE_UNSPECIFIED
+               ? ProfileType::PERF_LBR
+               : profile.type();
+  };
+  ProfileType profile_type = normalize_type(opts.input_profiles(0));
+  for (const InputProfile& profile : opts.input_profiles()) {
+    if (normalize_type(profile) != profile_type) {
+      return absl::InvalidArgumentError("heterogeneous profile types");
+    }
   }
-
-  return *profile_types.begin();
+  return profile_type;
 }
 
 // Creates a perf data provider for the perf files in `opts.input_profiles`.

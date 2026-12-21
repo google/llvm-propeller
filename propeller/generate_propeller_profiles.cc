@@ -30,15 +30,16 @@
 //     --ld_profile=sample_ld_profile.txt
 // ```
 
+#include <optional>
 #include <string>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "absl/flags/flag.h"
 #include "absl/flags/parse.h"
 #include "absl/flags/usage.h"
 #include "absl/log/check.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSwitch.h"
 #include "llvm/ADT/Twine.h"
 #include "propeller/profile_generator.h"
 #include "propeller/propeller_options.pb.h"
@@ -76,15 +77,14 @@ using ::propeller::PropellerOptions;
 
 inline bool AbslParseFlag(llvm::StringRef text, ProfileType* out,
                           std::string* err) {
-  const absl::flat_hash_map<llvm::StringRef, ProfileType> kFlagOptions = {
-      {"PERF_LBR", ProfileType::kPerfLbr},
-      {"PERF_SPE", ProfileType::kPerfSpe},
-      {"FREQUENCIES_PROTO", ProfileType::kFrequenciesProto},
-  };
-
-  auto found = kFlagOptions.find(text);
-  if (found != kFlagOptions.end()) {
-    *out = found->second;
+  std::optional<ProfileType> parsed =
+      llvm::StringSwitch<std::optional<ProfileType>>(text)
+          .Case("PERF_LBR", ProfileType::kPerfLbr)
+          .Case("PERF_SPE", ProfileType::kPerfSpe)
+          .Case("FREQUENCIES_PROTO", ProfileType::kFrequenciesProto)
+          .Default(std::nullopt);
+  if (parsed.has_value()) {
+    *out = *parsed;
     return true;
   }
   *err = (llvm::Twine("Unknown profile type \"") + text + "\"").str();

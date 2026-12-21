@@ -18,7 +18,6 @@
 #include <memory>
 #include <vector>
 
-#include "absl/container/flat_hash_map.h"
 #include "llvm/ADT/DenseMap.h"
 #include "propeller/cfg.h"
 #include "propeller/path_clone_evaluator.h"
@@ -46,10 +45,10 @@ struct CloneApplicatorStats {
 CloneApplicatorStats ApplyClonings(
     const PropellerCodeLayoutParameters& code_layout_params,
     const PathProfileOptions& path_profile_options,
-    absl::flat_hash_map<int, std::vector<EvaluatedPathCloning>>
+    llvm::DenseMap<int, std::vector<EvaluatedPathCloning>>
         clonings_by_function_index,
     const ProgramCfg& program_cfg,
-    const absl::flat_hash_map<int, FunctionPathProfile>&
+    const llvm::DenseMap<int, FunctionPathProfile>&
         path_profiles_by_function_index);
 
 // Applies profitable clonings to `program_cfg` and returns the resulting

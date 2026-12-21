@@ -97,7 +97,6 @@ add_library(propeller_test_lib OBJECT
 target_link_libraries(propeller_test_lib
   # keep-sorted start
   absl::base
-  absl::flat_hash_map
   propeller_lib
   # keep-sorted end
 )
@@ -130,7 +129,6 @@ propeller_generate_tests(
     GTest::gmock_main
     LLVMObjectYAML
     absl::base
-    absl::flat_hash_set
     absl::hash
     absl::status_matchers
     propeller_lib

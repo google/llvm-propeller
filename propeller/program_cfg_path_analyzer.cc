@@ -25,11 +25,10 @@
 #include <vector>
 
 #include "absl/algorithm/container.h"
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/flat_hash_set.h"
 #include "absl/log/check.h"
 #include "absl/time/time.h"
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/bb_handle.h"
 #include "propeller/binary_address_mapper.h"
 #include "propeller/cfg.h"
@@ -132,16 +131,13 @@ class CloningPathTraceHandler : public PathTraceHandler {
       if (!path_probe.AddToNodesInPath(flat_bb_index)) return false;
 
       // Insert a child path node associated with this block.
-      PathNode& child_path_node =
-          *path_probe.path_node()
-               ->mutable_children()
-               .lazy_emplace(flat_bb_index,
-                             [&](const auto& ctor) {
-                               ctor(flat_bb_index,
-                                    std::make_unique<PathNode>(
-                                        flat_bb_index, path_probe.path_node()));
-                             })
-               ->second;
+      auto [child_it, inserted] =
+          path_probe.path_node()->mutable_children().try_emplace(flat_bb_index);
+      if (inserted) {
+        child_it->second =
+            std::make_unique<PathNode>(flat_bb_index, path_probe.path_node());
+      }
+      PathNode& child_path_node = *child_it->second;
 
       // Increment the frequency associated with the child path node.
       ++child_path_node.mutable_path_pred_info()
@@ -210,7 +206,7 @@ class CloningPathTraceHandler : public PathTraceHandler {
       }
     }
     for (PathProbe& path_probe : current_path_probes_) {
-      absl::flat_hash_map<CallRetInfo, int64_t>& call_freqs_for_pred =
+      llvm::DenseMap<CallRetInfo, int64_t>& call_freqs_for_pred =
           path_probe.path_node()
               ->mutable_path_pred_info()
               .GetOrInsertEntry(path_probe.pred_node_bb_index())
@@ -263,16 +259,14 @@ class CloningPathTraceHandler : public PathTraceHandler {
         // We don't need to check for loops here. Missing predecessor path
         // nodes for looping paths will be created, but they won't be considered
         // when applying the cloning since we only clone paths with no loops.
-        missing_pred_path_node_ =
-            missing_pred_path_node_->mutable_children()
-                .lazy_emplace(
-                    flat_bb_index,
-                    [&](const auto& ctor) {
-                      ctor(flat_bb_index,
-                           std::make_unique<PathNode>(flat_bb_index,
-                                                      missing_pred_path_node_));
-                    })
-                ->second.get();
+        auto [child_it, inserted] =
+            missing_pred_path_node_->mutable_children().try_emplace(
+                flat_bb_index);
+        if (inserted) {
+          child_it->second = std::make_unique<PathNode>(
+              flat_bb_index, missing_pred_path_node_);
+        }
+        missing_pred_path_node_ = child_it->second.get();
       }
     } else if (path_length_ == 0 && flat_bb_index != 0) {
       // If the path length is 0, we are at the very first block of the path.

@@ -14,9 +14,10 @@
 
 #include "propeller/multi_cfg_test_case.h"
 
-#include "absl/container/flat_hash_map.h"
-#include "absl/container/node_hash_map.h"
+#include <unordered_map>
+
 #include "absl/types/span.h"
+#include "llvm/ADT/DenseMap.h"
 #include "propeller/bb_handle.h"
 #include "propeller/cfg_edge_kind.h"
 #include "propeller/cfg_testutil.h"
@@ -25,9 +26,9 @@
 namespace propeller {
 namespace {
 // Returns a map from bb_index to PathNodeArg from `args`.
-absl::node_hash_map<int, PathNodeArg> GetMapByIndex(
+std::unordered_map<int, PathNodeArg> GetMapByIndex(
     absl::Span<const PathNodeArg> args) {
-  absl::node_hash_map<int, PathNodeArg> result;
+  std::unordered_map<int, PathNodeArg> result;
   for (const auto& arg : args) {
     result[arg.node_bb_index] = arg;
   }
@@ -35,9 +36,9 @@ absl::node_hash_map<int, PathNodeArg> GetMapByIndex(
 }
 
 // Returns a map from function_index to FunctionPathProfileArg from `args`.
-absl::flat_hash_map<int, FunctionPathProfileArg> GetMapByIndex(
+llvm::DenseMap<int, FunctionPathProfileArg> GetMapByIndex(
     absl::Span<const FunctionPathProfileArg> args) {
-  absl::flat_hash_map<int, FunctionPathProfileArg> result;
+  llvm::DenseMap<int, FunctionPathProfileArg> result(args.size());
   for (const auto& arg : args) {
     result[arg.function_index] = arg;
   }
