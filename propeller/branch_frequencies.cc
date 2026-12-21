@@ -22,11 +22,13 @@ namespace propeller {
 BranchFrequencies BranchFrequencies::Create(
     const BranchFrequenciesProto& proto) {
   BranchFrequencies frequencies;
+  frequencies.taken_branch_counters.reserve(proto.taken_counts_size());
   for (const TakenBranchCount& taken : proto.taken_counts()) {
     frequencies
         .taken_branch_counters[{.from = taken.source(), .to = taken.dest()}] +=
         taken.count();
   }
+  frequencies.not_taken_branch_counters.reserve(proto.not_taken_counts_size());
   for (const NotTakenBranchCount& not_taken : proto.not_taken_counts()) {
     BinaryAddressNotTakenBranch branch = {.address = not_taken.address()};
     frequencies.not_taken_branch_counters[branch] += not_taken.count();
